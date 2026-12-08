@@ -13,8 +13,8 @@ import { HapusModel } from "./hapus-model";
 
 export const metadata = { title: "Model AHP" };
 
-export default async function AHP({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
-  const tab = (await searchParams).tab ?? "model";
+export default async function AHP({ searchParams }: { searchParams: Promise<{ tab?: string; divalidasi?: string }> }) {
+  const { tab = "model", divalidasi } = await searchParams;
   const { supabase, profil } = await wajib(["admin", "user"]);
   const admin = profil.peran === "admin";
   if (admin) await isiAwalAhp(supabase);
@@ -39,6 +39,9 @@ export default async function AHP({ searchParams }: { searchParams: Promise<{ ta
 
       {tab === "model" && (
         <div className="space-y-4">
+          {model.data?.some((m) => String(m.id) === divalidasi && m.status === "tervalidasi") && (
+            <Alert tone="biru" title="Model berhasil divalidasi">Bobot kriteria terkunci dan siap dipakai pada sesi penilaian. Hasilnya ada pada model yang ditandai di bawah.</Alert>
+          )}
           {admin && (
             <div className="flex justify-end">
               <Modal variant="aksen" trigger={<><Plus className="size-4" /> Model baru</>} title="Model baru" desc="Model tervalidasi tidak dapat diubah; perubahan dibuat sebagai versi baru.">
@@ -56,7 +59,7 @@ export default async function AHP({ searchParams }: { searchParams: Promise<{ ta
             {(model.data ?? []).map((m) => {
               const b = (bobot.data ?? []).filter((x) => x.id_model === m.id);
               return (
-                <Card key={m.id} className="transition hover:border-zaitun-300">
+                <Card key={m.id} className={`transition hover:border-zaitun-300 ${String(m.id) === divalidasi ? "ring-2 ring-zaitun-500" : ""}`}>
                   <Link href={`/app/ahp/${m.id}`} className="block p-5">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-semibold">{m.nama_model}</span>

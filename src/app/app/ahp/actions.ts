@@ -108,11 +108,12 @@ export async function validasiModel(_: ActionState, fd: FormData): Promise<Actio
   ];
   const u = await s.from("ahp_uji_konsistensi").insert(uji);
   if (u.error) return { error: pesanDb(u.error) };
-  return jalankan(
+  const hasil = await jalankan(
     () => s.from("ahp_model").update({ status: "tervalidasi", tanggal_berlaku: new Date().toISOString().slice(0, 10) }).eq("id", id),
     [`/app/ahp/${id}`, "/app/ahp"],
-    "Model divalidasi. Bobot kriteria terkunci dan siap dipakai pada sesi penilaian.",
   );
+  if (!hasil?.ok) return hasil;
+  redirect(`/app/ahp?divalidasi=${id}`);
 }
 
 export async function ubahStatusModel(_: ActionState, fd: FormData): Promise<ActionState> {
