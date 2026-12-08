@@ -125,8 +125,9 @@ export async function ubahStatusModel(_: ActionState, fd: FormData): Promise<Act
 export async function hapusModel(_: ActionState, fd: FormData): Promise<ActionState> {
   const s = await createClient();
   const id = Number(fd.get("id_model"));
-  const { count } = await s.from("ahp_sesi").select("id", { count: "exact", head: true }).eq("id_model", id);
-  if (count) return { error: `Model tidak dapat dihapus karena dipakai ${count} sesi penilaian. Hapus sesinya dahulu, atau nonaktifkan model.` };
+  // sesi yang memakai model ikut dihapus (sudah disebutkan pada konfirmasi); satu perintah, jadi gagal berarti tidak ada yang terhapus
+  const sesi = await s.from("ahp_sesi").delete().eq("id_model", id);
+  if (sesi.error) return { error: `Model belum terhapus karena sesi penilaiannya masih dipakai: ${pesanDb(sesi.error)}` };
   const { data, error } = await s.from("ahp_model").delete().eq("id", id).select("id");
   if (error) return { error: pesanDb(error) };
   if (!data.length) return { error: "Model tidak terhapus. Hanya Admin yang dapat menghapus model." };

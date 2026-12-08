@@ -17,7 +17,11 @@ export default async function Model({ params, searchParams }: { params: Promise<
   const admin = profil.peran === "admin";
   const { data: m } = await supabase.from("ahp_model").select("*").eq("id", mid).maybeSingle();
   if (!m) notFound();
-  const [{ data: pakar }, r] = await Promise.all([supabase.from("pakar_validasi").select("id,nama").order("nama"), hitungModel(supabase, m.id)]);
+  const [{ data: pakar }, r, { count: jumlahSesi }] = await Promise.all([
+    supabase.from("pakar_validasi").select("id,nama").order("nama"),
+    hitungModel(supabase, m.id),
+    supabase.from("ahp_sesi").select("id", { count: "exact", head: true }).eq("id_model", m.id),
+  ]);
   const idPakar = Number(sp.pakar ?? pakar?.[0]?.id ?? 0);
   const milik = r.pakar.find((p) => p.id_pakar === idPakar);
   const terkunci = m.status !== "draft" || !admin;
@@ -38,7 +42,7 @@ export default async function Model({ params, searchParams }: { params: Promise<
                 <Submit variant="outline" confirm="Nonaktifkan model? Sesi baru tidak dapat memakai model ini.">Nonaktifkan</Submit>
               </ActionForm>
             )}
-            <HapusModel id={m.id} nama={`${m.nama_model} v${m.versi}`} />
+            <HapusModel id={m.id} nama={`${m.nama_model} v${m.versi}`} sesi={jumlahSesi ?? 0} />
           </>
         )}
       />

@@ -105,6 +105,18 @@ ok((await q(`select 1 from ahp_model where id=${MH}`)).length === 1, "User tidak
 await as(A, `delete from ahp_model where id=${MH} returning id`);
 ok((await q(`select 1 from ahp_perbandingan_kriteria where id_model=${MH}`)).length === 0, "Admin dapat menghapus model tervalidasi yang belum dipakai, beserta penilaiannya");
 
+// hapus model beserta sesinya (alur tombol "Hapus model")
+await as(A, `insert into ahp_model(nama_model) values ('Model bersesi')`);
+const MS = (await q(`select id from ahp_model where nama_model='Model bersesi'`))[0].id;
+await as(A, `update ahp_model set status='tervalidasi' where id=${MS}`);
+await as(U, `insert into ahp_sesi(id_inspeksi,id_model,versi_sesi) values (${I},${MS},9)`);
+const SS = (await q(`select id from ahp_sesi where id_model=${MS}`))[0].id;
+await as(U, `insert into ahp_sesi_alternatif(id_sesi,id_temuan,urutan_alternatif) values (${SS},${t1},1)`);
+await as(U, `update ahp_sesi set status='final' where id=${SS}`);
+await as(A, `delete from ahp_sesi where id_model=${MS}`);
+await as(A, `delete from ahp_model where id=${MS}`);
+ok((await q(`select 1 from ahp_model where id=${MS}`)).length === 0, "Admin dapat menghapus model beserta sesi final yang memakainya");
+
 // 0010: hapus pengguna hanya oleh admin
 const Z = "00000000-0000-0000-0000-0000000000e1";
 await q(`insert into auth.users (id, email) values ('${Z}', 'hapus@test.id')`);

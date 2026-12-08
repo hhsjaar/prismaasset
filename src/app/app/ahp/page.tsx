@@ -18,12 +18,13 @@ export default async function AHP({ searchParams }: { searchParams: Promise<{ ta
   const { supabase, profil } = await wajib(["admin", "user"]);
   const admin = profil.peran === "admin";
   if (admin) await isiAwalAhp(supabase);
-  const [model, kriteria, pakar, validasi, bobot] = await Promise.all([
+  const [model, kriteria, pakar, validasi, bobot, sesi] = await Promise.all([
     supabase.from("ahp_model").select("*").order("dibuat", { ascending: false }),
     supabase.from("ahp_kriteria").select("*").order("urutan"),
     supabase.from("pakar_validasi").select("*").order("nama"),
     supabase.from("ahp_validasi_kriteria").select("*, pakar_validasi(nama)").order("waktu", { ascending: false }),
     supabase.from("ahp_bobot_kriteria").select("id_model,id_kriteria,bobot"),
+    supabase.from("ahp_sesi").select("id_model"),
   ]);
   return (
     <>
@@ -85,7 +86,7 @@ export default async function AHP({ searchParams }: { searchParams: Promise<{ ta
                   {admin && (
                     <div className="flex justify-end gap-1 border-t border-beton-100 px-3 py-2">
                       <Ubah e="model" row={m} />
-                      <HapusModel id={m.id} nama={`${m.nama_model} v${m.versi}`} />
+                      <HapusModel id={m.id} nama={`${m.nama_model} v${m.versi}`} sesi={sesi.data?.filter((x) => x.id_model === m.id).length} />
                     </div>
                   )}
                 </Card>
