@@ -1,11 +1,12 @@
+import { UbahInspeksi } from "../ubah-inspeksi";
 import { Modal } from "@/components/modal";
 import Link from "next/link";
-import { Pencil, Plus, Settings2, Trash2 } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { wajib } from "@/lib/auth";
 import { ActionForm, Submit } from "@/components/form";
 import { Badge, Card, CardHeader, Empty, Field, Input, Select, Textarea, cx, toneStatus } from "@/components/ui";
 import { label } from "@/lib/format";
-import { hapusHasil, hapusInspeksi, ubahHasil, ubahInspeksi } from "../actions";
+import { hapusHasil, hapusInspeksi, ubahHasil } from "../actions";
 import { FormHasil } from "./form-hasil";
 
 const STATUS = ["belum_diperiksa", "tidak_rusak", "rusak", "tidak_berlaku", "tidak_dapat_diperiksa"];
@@ -19,7 +20,7 @@ export default async function Pemeriksaan({ params }: { params: Promise<{ id: st
     supabase.from("ruang").select("id,id_area,kode_ruang,nama_ruang,area_bangunan!inner(id_gedung)").eq("area_bangunan.id_gedung", i!.id_gedung).order("kode_ruang"),
     supabase.from("komponen").select("id,kode,kelompok,nama_komponen").eq("status_aktif", true).order("kelompok").order("kode"),
     supabase.from("v_hasil_pemeriksaan").select("*").eq("id_inspeksi", id).order("kode_area").order("kelompok_komponen"),
-    supabase.from("pengguna").select("id,nama").eq("peran", "teknisi").eq("aktif", true),
+    supabase.from("pengguna").select("id,nama,aktif").eq("peran", "teknisi").order("nama"),
     supabase.from("periode_harga").select("id,nama_periode").order("berlaku_mulai", { ascending: false }),
     supabase.from("temuan").select("id_hasil"),
   ]);
@@ -37,26 +38,12 @@ export default async function Pemeriksaan({ params }: { params: Promise<{ id: st
           {ringkas.map(([s, n]) => <Badge key={s} tone={toneStatus(s)}>{label(s)}: {n}</Badge>)}
           <div className="ml-auto flex flex-wrap gap-2">
             {kelola && (
-              <Modal variant="outline" trigger={<><Settings2 className="size-4" /> Pengaturan</>} title="Pengaturan inspeksi">
-                <ActionForm action={ubahInspeksi} className="space-y-3">
-                  <input type="hidden" name="id" value={id} />
-                  <Field label="Status">
-                    <Select name="status" defaultValue={i!.status}>{["draft", "berjalan", "selesai", "diverifikasi"].map((s) => <option key={s} value={s}>{label(s)}</option>)}</Select>
-                  </Field>
-                  <Field label="Teknisi">
-                    <Select name="id_teknisi" defaultValue={i!.id_teknisi ?? ""}><option value="">—</option>{teknisi.data?.map((t) => <option key={t.id} value={t.id}>{t.nama}</option>)}</Select>
-                  </Field>
-                  <Field label="Periode harga">
-                    <Select name="id_periode" defaultValue={i!.id_periode ?? ""}>{periode.data?.map((p) => <option key={p.id} value={p.id}>{p.nama_periode}</option>)}</Select>
-                  </Field>
-                  <Field label="Catatan"><Textarea name="catatan" defaultValue={i!.catatan ?? ""} /></Field>
-                  <Submit className="w-full">Simpan</Submit>
-                </ActionForm>
+              <UbahInspeksi i={i!} teknisi={teknisi.data ?? []} periode={periode.data ?? []}>
                 <ActionForm action={hapusInspeksi} className="mt-4 border-t border-beton-100 pt-3">
                   <input type="hidden" name="id" value={id} />
                   <Submit variant="ghost" size="sm" className="text-red-600" confirm="Hapus inspeksi beserta seluruh hasil & temuannya?"><Trash2 className="size-4" /> Hapus inspeksi</Submit>
                 </ActionForm>
-              </Modal>
+              </UbahInspeksi>
             )}
             <Modal variant="aksen" trigger={<><Plus className="size-4" /> Tambah komponen</>} title="Tambah komponen diperiksa">
               <FormHasil idInspeksi={Number(id)} area={area.data ?? []} ruang={(ruang.data ?? []) as never} komponen={komponen.data ?? []} />

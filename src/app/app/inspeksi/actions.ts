@@ -36,7 +36,7 @@ export async function ubahInspeksi(_: ActionState, fd: FormData): Promise<Action
   const patch: Record<string, unknown> = {};
   for (const k of ["status", "id_teknisi", "catatan", "jenis_inspeksi", "tanggal"]) if (fd.has(k)) patch[k] = str(fd.get(k));
   if (fd.has("id_periode")) patch.id_periode = num(fd.get("id_periode"));
-  return jalankan(() => s.from("inspeksi").update(patch).eq("id", id), P(id));
+  return jalankan(() => s.from("inspeksi").update(patch).eq("id", id), ["/app/inspeksi"]);
 }
 
 export async function hapusInspeksi(_: ActionState, fd: FormData): Promise<ActionState> {

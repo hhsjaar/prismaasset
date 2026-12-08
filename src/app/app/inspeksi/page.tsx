@@ -1,3 +1,4 @@
+import { UbahInspeksi } from "./ubah-inspeksi";
 import { Hapus } from "@/components/crud";
 import Link from "next/link";
 import { ClipboardList } from "lucide-react";
@@ -11,13 +12,15 @@ export const metadata = { title: "Inspeksi" };
 export default async function InspeksiList({ searchParams }: { searchParams: Promise<{ gedung?: string; status?: string }> }) {
   const sp = await searchParams;
   const { supabase, profil } = await wajib();
-  let q = supabase.from("inspeksi").select("id,kode,tanggal,status,jenis_inspeksi,id_gedung,gedung(kode_gedung,nama_gedung),teknisi:pengguna!inspeksi_id_teknisi_fkey(nama)").order("tanggal", { ascending: false }).order("id", { ascending: false });
+  let q = supabase.from("inspeksi").select("id,kode,tanggal,status,jenis_inspeksi,id_gedung,id_teknisi,id_periode,catatan,gedung(kode_gedung,nama_gedung),teknisi:pengguna!inspeksi_id_teknisi_fkey(nama)").order("tanggal", { ascending: false }).order("id", { ascending: false });
   if (sp.gedung) q = q.eq("id_gedung", Number(sp.gedung));
   if (sp.status) q = q.eq("status", sp.status);
-  const [{ data }, { data: gedung }, { data: temuan }] = await Promise.all([
+  const [{ data }, { data: gedung }, { data: temuan }, { data: teknisi }, { data: periode }] = await Promise.all([
     q,
     supabase.from("gedung").select("id,nama_gedung").order("nama_gedung"),
     supabase.from("v_temuan").select("id_inspeksi"),
+    supabase.from("pengguna").select("id,nama,aktif").eq("peran", "teknisi").order("nama"),
+    supabase.from("periode_harga").select("id,nama_periode").order("berlaku_mulai", { ascending: false }),
   ]);
   const jml = new Map<number, number>();
   (temuan ?? []).forEach((t) => jml.set(t.id_inspeksi, (jml.get(t.id_inspeksi) ?? 0) + 1));
@@ -55,7 +58,10 @@ export default async function InspeksiList({ searchParams }: { searchParams: Pro
                     <Td>{(i.teknisi as unknown as { nama: string } | null)?.nama ?? "—"}</Td>
                     <Td className="tabular text-right">{jml.get(i.id) ?? 0}</Td>
                     <Td><Badge tone={toneStatus(i.status)}>{label(i.status)}</Badge></Td>
-                    <Td className="text-right">{(profil.peran === "admin" || (profil.peran === "user" && i.status === "draft")) && <Hapus e="inspeksi" row={i} tanya={`Hapus inspeksi ${i.kode} beserta seluruh hasil dan temuannya?`} />}</Td>
+                    <Td className="text-right">
+                      {profil.peran !== "teknisi" && <UbahInspeksi ikon i={i} teknisi={teknisi ?? []} periode={periode ?? []} />}
+                      {(profil.peran === "admin" || (profil.peran === "user" && i.status === "draft")) && <Hapus e="inspeksi" row={i} tanya={`Hapus inspeksi ${i.kode} beserta seluruh hasil dan temuannya?`} />}
+                    </Td>
                   </tr>
                 );
               })}
