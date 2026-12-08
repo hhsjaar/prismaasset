@@ -1,0 +1,77 @@
+"use client";
+import { useMemo, useState } from "react";
+import { ActionForm, Submit } from "@/components/form";
+import { Alert, Badge, Field, Input, Select, Textarea, toneTingkat } from "@/components/ui";
+import { saranTingkat } from "@/lib/rab";
+import { tambahTemuan } from "../../actions";
+
+type Hasil = { id: number; id_komponen: number; label: string };
+type Jenis = { id: number; id_komponen: number; kode: string; nama_jenis: string; dasar_ukur: string; potensi_struktural: boolean; indikator_visual: string | null; dugaan_penyebab: string | null };
+type Tingkat = { id: number; kode: string; nama: string; batas_bawah: number | null; batas_atas: number | null };
+type Komp = { id: number; satuan_ukur: string; dasar_ukur: string };
+
+const SATUAN: Record<string, string> = { luas: "m2", panjang: "m", jumlah: "bh", volume: "m3" };
+
+export function FormTemuan({ idInspeksi, hasil, jenis, tingkat, komponen, hasilAwal }: { idInspeksi: number; hasil: Hasil[]; jenis: Jenis[]; tingkat: Tingkat[]; komponen: Komp[]; hasilAwal?: number }) {
+  const [idHasil, setIdHasil] = useState<number>(hasilAwal ?? hasil[0]?.id ?? 0);
+  const h = hasil.find((x) => x.id === idHasil);
+  const daftarJenis = useMemo(() => jenis.filter((j) => j.id_komponen === h?.id_komponen), [jenis, h]);
+  const [idJenis, setIdJenis] = useState<number>(0);
+  const j = daftarJenis.find((x) => x.id === idJenis) ?? daftarJenis[0];
+  const k = komponen.find((x) => x.id === h?.id_komponen);
+  const dasar = j?.dasar_ukur ?? k?.dasar_ukur ?? "luas";
+  const [asli, setAsli] = useState("");
+  const [rusak, setRusak] = useState("");
+  const persen = asli && rusak && Number(asli) > 0 ? (Number(rusak) / Number(asli)) * 100 : null;
+  const saran = saranTingkat(persen, tingkat);
+  const [idTingkat, setIdTingkat] = useState<string>("");
+  const tingkatTerpilih = idTingkat || String(tingkat.find((t) => t.kode === saran)?.id ?? "");
+
+  if (!hasil.length) return <div className="p-5"><Alert tone="biru">Belum ada komponen berstatus <b>rusak</b>. Ubah status pada tab Pemeriksaan terlebih dahulu.</Alert></div>;
+  return (
+    <ActionForm action={tambahTemuan} className="space-y-4 p-5">
+      <input type="hidden" name="id_inspeksi" value={idInspeksi} />
+      <Field label="Lokasi & komponen (hasil pemeriksaan rusak)" required>
+        <Select name="id_hasil" value={idHasil} onChange={(e) => { setIdHasil(Number(e.target.value)); setIdJenis(0); }}>
+          {hasil.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
+        </Select>
+      </Field>
+      <Field label="Jenis kerusakan" required hint={j?.indikator_visual ? `Indikator: ${j.indikator_visual}` : undefined}>
+        <Select name="id_jenis" value={j?.id ?? ""} onChange={(e) => setIdJenis(Number(e.target.value))} required>
+          {daftarJenis.map((x) => <option key={x.id} value={x.id}>{x.nama_jenis}{x.potensi_struktural ? " ⚠" : ""}</option>)}
+        </Select>
+      </Field>
+      {j?.potensi_struktural && <Alert tone="aksen" title="Berpotensi struktural">Temuan ini akan diarahkan ke kajian teknis lanjutan dan tidak dihitung otomatis dalam RAB.</Alert>}
+      <fieldset className="rounded-lg border border-beton-200 p-3">
+        <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-beton-600">Pengukuran ({dasar})</legend>
+        <input type="hidden" name="nama_dimensi" value={dasar} />
+        <div className="grid grid-cols-3 gap-3">
+          <Field label="Total komponen"><Input name="nilai_asli" type="number" step="0.0001" min={0} value={asli} onChange={(e) => setAsli(e.target.value)} /></Field>
+          <Field label="Rusak"><Input name="nilai_rusak" type="number" step="0.0001" min={0} value={rusak} onChange={(e) => setRusak(e.target.value)} /></Field>
+          <Field label="Satuan"><Input name="satuan" defaultValue={SATUAN[dasar] ?? "m2"} key={dasar} /></Field>
+        </div>
+        <Field label="Metode ukur" className="mt-3"><Input name="metode_ukur" placeholder="Meteran / laser distance meter / hitung unit" /></Field>
+        <p className="mt-2 text-sm">
+          Persentase kerusakan: <b className="tabular">{persen === null ? "—" : `${persen.toFixed(2)}%`}</b>
+          {saran && <> · saran tingkat <Badge tone={toneTingkat(saran)}>{tingkat.find((t) => t.kode === saran)?.nama}</Badge></>}
+        </p>
+      </fieldset>
+      <Field label="Tingkat kerusakan" required hint="Saran otomatis dari persentase (batas usulan, dapat disesuaikan oleh penilai).">
+        <Select name="id_tingkat" value={tingkatTerpilih} onChange={(e) => setIdTingkat(e.target.value)} required>
+          <option value="" disabled>Pilih tingkat</option>
+          {tingkat.filter((t) => t.kode !== "TR").map((t) => <option key={t.id} value={t.id}>{t.nama}</option>)}
+        </Select>
+      </Field>
+      <Field label="Keterangan kondisi"><Textarea name="keterangan" rows={2} /></Field>
+      <Field label="Dugaan penyebab"><Input name="dugaan_penyebab" placeholder={j?.dugaan_penyebab ?? ""} /></Field>
+      <Field label="Catatan teknisi"><Textarea name="catatan_teknisi" rows={2} /></Field>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="indikasi_struktural" defaultChecked={j?.potensi_struktural} key={j?.id} className="size-4 accent-aksen-600" /> Indikasi struktural</label>
+        <Select name="status_cakupan" defaultValue="dalam_cakupan">
+          <option value="dalam_cakupan">Dalam cakupan</option><option value="luar_cakupan">Luar cakupan</option><option value="kajian_lanjutan">Kajian lanjutan</option>
+        </Select>
+      </div>
+      <Submit className="w-full" variant="aksen">Simpan temuan</Submit>
+    </ActionForm>
+  );
+}

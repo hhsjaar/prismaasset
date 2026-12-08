@@ -1,26 +1,67 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* PRISMA — palet teknik sipil:
+   biru cetak-biru (blueprint navy) untuk struktur & navigasi,
+   abu beton (stone) untuk permukaan, aksen kuning-oranye keselamatan (safety amber). */
+@theme {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-biru-50: #f1f5fa;
+  --color-biru-100: #e0e9f3;
+  --color-biru-200: #c3d3e6;
+  --color-biru-300: #97b2d2;
+  --color-biru-400: #648bb8;
+  --color-biru-500: #436d9f;
+  --color-biru-600: #335684;
+  --color-biru-700: #2a466b;
+  --color-biru-800: #1e3a5f;
+  --color-biru-900: #172b46;
+  --color-biru-950: #0e1b2e;
+
+  --color-aksen-50: #fff7ed;
+  --color-aksen-100: #feecd3;
+  --color-aksen-200: #fcd4a6;
+  --color-aksen-300: #f9b46e;
+  --color-aksen-400: #f08c3a;
+  --color-aksen-500: #e07a1f;
+  --color-aksen-600: #c45f15;
+  --color-aksen-700: #a24814;
+  --color-aksen-800: #833a18;
+  --color-aksen-900: #6b3117;
+
+  --color-beton-50: #f8f7f5;
+  --color-beton-100: #f0eeea;
+  --color-beton-200: #e2ded7;
+  --color-beton-300: #cdc7bd;
+  --color-beton-400: #a9a196;
+  --color-beton-500: #8a8277;
+  --color-beton-600: #6e675e;
+  --color-beton-700: #58534c;
+  --color-beton-800: #3b3833;
+  --color-beton-900: #262421;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body { @apply bg-beton-50 text-beton-900 antialiased; font-feature-settings: "tnum" 0; }
+  ::selection { @apply bg-aksen-200 text-beton-900; }
+  .tabular { font-variant-numeric: tabular-nums; }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* latar grid cetak-biru */
+.bg-blueprint {
+  background-color: var(--color-biru-900);
+  background-image:
+    linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px),
+    linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+  background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+  @page { size: A4; margin: 14mm; }
 }

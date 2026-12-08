@@ -1,36 +1,74 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PRISMA
 
-## Getting Started
+**Platform Rekam Inspeksi dan Manajemen Aset** — Sistem Informasi Manajemen Bangunan untuk inspeksi kerusakan non-struktural, penentuan prioritas penanganan dengan AHP, dan penyusunan RAB perbaikan berbasis AHSP & harga satuan dasar daerah.
 
-First, run the development server:
+Stack: Next.js 15 (App Router) · TypeScript · Tailwind CSS v4 · Supabase (Postgres, Auth, Storage, RLS) · Vercel.
+
+## Fitur
+
+| Modul | Ringkasan |
+|---|---|
+| Inventaris gedung | Gedung → area → ruang, luas, HSBGN, penugasan pengguna per gedung. |
+| Inspeksi | Penugasan teknisi, hasil pemeriksaan per komponen (Permen PU 16/2010), temuan, pengukuran, foto, masukan teknisi, cetak laporan. |
+| Klasifikasi | Saran tingkat kerusakan otomatis dari persentase kerusakan; batas biaya Permen PU 24/2008 (ringan 35%, sedang 45%, berat 65% HSBGN). |
+| Prioritas (AHP) | Model kriteria berversi, perbandingan berpasangan skala Saaty, CR ≤ 0,10, agregasi multi-pakar (rata-rata geometrik), sintesis skor global per temuan. |
+| Rencana & RAB | Matriks jenis kerusakan → metode → item pekerjaan, QTO (Q = D × f), HSP = Σ(koef × HSD) × (1 + BU), PPN 12% × DPP 11/12, rasio biaya terhadap HSBGN × luas, versi RAB final yang tidak dapat diubah, ekspor CSV & cetak. |
+| Data acuan | Komponen, tingkat, metode, AHSP (SE 47/SE/Dk/2026), harga Perwal Kota Semarang TA 2026, survei harga (≥ 3 vendor, median). |
+| Administrasi | Pengguna & peran, audit log, laporan. |
+
+### Hak akses (sesuai proposal)
+
+| Peran | Akses |
+|---|---|
+| **Admin** | Data master & acuan, akun pengguna, penugasan, model AHP, audit, seluruh data. |
+| **User (pengelola)** | Hanya gedung yang ditugaskan; mengelola inspeksi, prioritas & RAB gedung tersebut; mengesahkan RAB hanya jika diberi izin `boleh_sahkan_rab`. |
+| **Teknisi** | Hanya inspeksi yang ditugaskan kepadanya: hasil pemeriksaan, temuan, pengukuran, foto, masukan teknisi. |
+
+Semua aturan ditegakkan di basis data (Row Level Security + trigger), bukan hanya di antarmuka. Pengguna pertama yang mendaftar otomatis menjadi **admin aktif**; pendaftar berikutnya berstatus menunggu hingga diaktifkan admin.
+
+## Menjalankan lokal
 
 ```bash
+npm install
+cp .env.example .env.local   # isi URL & publishable key Supabase
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Perintah lain: `npm test` (uji AHP/RAB + uji SQL/RLS di PGlite), `npm run lint`, `npm run build`, `npm run seed:generate` (membangkitkan ulang file seed dari `scripts/generate_seed.py`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Menyiapkan Supabase
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. **Migrasi** — jalankan berurutan di *SQL Editor* Supabase:
+   `supabase/migrations/0001_schema.sql` → `0002_rls.sql` → `0003_seed_acuan_teknis.sql` → `0004_seed_harga_perwal.sql` → `0005_seed_ahsp_kriteria.sql`.
+   Atau dengan connection string database:
+   ```bash
+   SUPABASE_DB_URL="postgresql://postgres:<password>@db.<ref>.supabase.co:5432/postgres" npm run db:push
+   ```
+2. **Auth → URL Configuration**
+   - Site URL: domain produksi (mis. `https://prismaasset.vercel.app`).
+   - Redirect URLs: `http://localhost:3000/auth/confirm`, `https://<domain-vercel>/auth/confirm`.
+3. Daftar akun pertama melalui `/daftar` — akun ini menjadi admin.
 
-## Learn More
+## Deploy ke Vercel
 
-To learn more about Next.js, take a look at the following resources:
+Impor repositori ini di Vercel lalu isi *Environment Variables*:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Variabel | Nilai |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | URL proyek Supabase |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | publishable key Supabase |
+| `NEXT_PUBLIC_SITE_URL` | domain Vercel, mis. `https://prismaasset.vercel.app` |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Data acuan pelengkap
 
-## Deploy on Vercel
+Bagian yang tidak dijelaskan proposal/regulasi (batas persentase tingkat kerusakan, metode perbaikan, beberapa AHSP analogi, padanan harga) dilengkapi dan **ditandai `usulan`** di basis data agar divalidasi pakar. Rinciannya: [docs/CATATAN-ACUAN.md](docs/CATATAN-ACUAN.md). Tiga item AHSP menunggu harga hasil survei dan tampil sebagai *belum lengkap* di RAB — tidak ada harga fiktif.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Struktur
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+src/app/            halaman (landing, auth, /app/*, /cetak/*, /api/ekspor/*)
+src/components/     UI, form, shell, pairwise AHP, tabel RAB, grafik
+src/lib/            supabase client, auth, AHP, RAB, harga, format
+supabase/migrations skema, RLS, seed
+scripts/            generator seed, uji, db-push
+```
