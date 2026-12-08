@@ -39,7 +39,7 @@ Perintah lain: `npm test` (uji AHP/RAB + uji SQL/RLS di PGlite), `npm run lint`,
 ## Menyiapkan Supabase
 
 1. **Migrasi** — jalankan berurutan di *SQL Editor* Supabase:
-   `supabase/migrations/0001_schema.sql` → `0002_rls.sql` → `0003_seed_acuan_teknis.sql` → `0004_seed_harga_perwal.sql` → `0005_seed_ahsp_kriteria.sql` → `0006_daftar_langsung_aktif.sql`.
+   `supabase/migrations/0001_schema.sql` → `0002_rls.sql` → `0003_seed_acuan_teknis.sql` → `0004_seed_harga_perwal.sql` → `0005_seed_ahsp_kriteria.sql` → `0006_daftar_langsung_aktif.sql` → `0007_kategori_objek_area.sql`.
    Atau dengan connection string database:
    ```bash
    SUPABASE_DB_URL="postgresql://postgres:<password>@db.<ref>.supabase.co:5432/postgres" npm run db:push

@@ -42,7 +42,7 @@ export async function tambahArea(_: ActionState, fd: FormData): Promise<ActionSt
         id_area_induk: num(fd.get("id_area_induk")),
         kode_area: str(fd.get("kode_area")),
         nama_area: str(fd.get("nama_area")),
-        kategori_objek: str(fd.get("kategori_objek")) ?? "bagian_bersama",
+        kategori_objek: str(fd.get("kategori_objek")) ?? "publik",
         jenis_area: str(fd.get("jenis_area")) ?? "lantai",
         tower: str(fd.get("tower")),
         lantai: str(fd.get("lantai")),

@@ -9,7 +9,7 @@ import { angka, label, tanggal } from "@/lib/format";
 import { FieldsGedung } from "../form-gedung";
 import { hapusBaris, tambahArea, tambahPenugasan, tambahRuang, ubahGedung, ubahStatusPenugasan } from "../actions";
 
-const KATEGORI = ["sarusun", "bagian_bersama", "benda_bersama", "tanah_bersama", "lainnya"];
+const KATEGORI: Record<string, string> = { sarusun: "Sarusun", privat: "Privat", semi_privat: "Semi Privat", publik: "Publik", lainnya: "Lainnya" };
 const JENIS_AREA = ["tower", "lantai", "unit", "koridor", "tangga", "atap", "fasad", "lainnya"];
 
 export default async function DetailGedung({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> }) {
@@ -97,7 +97,7 @@ export default async function DetailGedung({ params, searchParams }: { params: P
                   <Field label="Nama area" required><Input name="nama_area" required placeholder="Tower 1 Lantai 2" /></Field>
                   <div className="grid grid-cols-2 gap-3">
                     <Field label="Jenis"><Select name="jenis_area" defaultValue="lantai">{JENIS_AREA.map((j) => <option key={j} value={j}>{label(j)}</option>)}</Select></Field>
-                    <Field label="Kategori objek"><Select name="kategori_objek" defaultValue="bagian_bersama">{KATEGORI.map((j) => <option key={j} value={j}>{label(j)}</option>)}</Select></Field>
+                    <Field label="Kategori objek"><Select name="kategori_objek" defaultValue="publik">{Object.entries(KATEGORI).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select></Field>
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <Field label="Tower"><Input name="tower" /></Field>
@@ -119,7 +119,7 @@ export default async function DetailGedung({ params, searchParams }: { params: P
                       <Badge tone="biru">{a.kode_area}</Badge>
                       <span className="font-semibold">{a.nama_area}</span>
                       <Badge>{label(a.jenis_area)}</Badge>
-                      <Badge tone="netral">{label(a.kategori_objek)}</Badge>
+                      <Badge tone="netral">{KATEGORI[a.kategori_objek] ?? label(a.kategori_objek)}</Badge>
                       {a.lantai && <span className="text-xs text-beton-500">Lantai {a.lantai}</span>}
                     </div>
                     {admin && (
