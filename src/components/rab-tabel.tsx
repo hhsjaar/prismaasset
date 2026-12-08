@@ -73,7 +73,7 @@ function FragmentGrup({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
-export function RabRingkasan({ rab, batas }: { rab: Record<string, number | string | null>; batas: { persen: number; tingkat: string } | null }) {
+export function RabRingkasan({ rab, batas }: { rab: Record<string, number | string | null>; batas: { persen: number; tingkat: string; dasar: string } | null }) {
   const rasio = rab.rasio_biaya === null ? null : Number(rab.rasio_biaya);
   const lewat = batas && rasio !== null && rasio > batas.persen;
   const baris: [string, string, boolean?][] = [
@@ -100,7 +100,7 @@ export function RabRingkasan({ rab, batas }: { rab: Record<string, number | stri
         </p>
         {batas && (
           <p className={cx("mt-1", lewat ? "font-semibold text-red-700" : "text-emerald-700")}>
-            Batas biaya perawatan {batas.tingkat.toLowerCase()} (Permen PU 24/2008): maks. {batas.persen}% — {lewat ? "MELEBIHI batas, perlu kajian/penanganan sebagai rehabilitasi." : "dalam batas."}
+            Batas biaya perawatan {batas.tingkat.toLowerCase()} ({batas.dasar}): maks. {batas.persen}% — {lewat ? "MELEBIHI batas, perlu kajian/penanganan sebagai rehabilitasi." : "dalam batas."}
           </p>
         )}
       </div>

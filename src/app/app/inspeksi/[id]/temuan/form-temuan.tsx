@@ -26,7 +26,9 @@ export function FormTemuan({ idInspeksi, hasil, jenis, tingkat, komponen, hasilA
   const [asli, setAsli] = useState("");
   const [rusak, setRusak] = useState("");
   const persen = asli && rusak && Number(asli) > 0 ? (Number(rusak) / Number(asli)) * 100 : null;
-  const saran = saranTingkat(persen, tingkat);
+  const [centang, setCentang] = useState<boolean | null>(null);
+  const struktural = centang ?? !!j?.potensi_struktural;
+  const saran = saranTingkat(persen, tingkat, struktural);
   const [idTingkat, setIdTingkat] = useState<string>("");
   const tingkatTerpilih = idTingkat || String(tingkat.find((t) => t.kode === saran)?.id ?? "");
 
@@ -35,12 +37,12 @@ export function FormTemuan({ idInspeksi, hasil, jenis, tingkat, komponen, hasilA
     <ActionForm action={tambahTemuan} className="space-y-4">
       <input type="hidden" name="id_inspeksi" value={idInspeksi} />
       <Field label="Lokasi & komponen (hasil pemeriksaan rusak)" required>
-        <Select name="id_hasil" value={idHasil} onChange={(e) => { setIdHasil(Number(e.target.value)); setIdJenis(0); }}>
+        <Select name="id_hasil" value={idHasil} onChange={(e) => { setIdHasil(Number(e.target.value)); setIdJenis(0); setCentang(null); }}>
           {hasil.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
         </Select>
       </Field>
       <Field label="Jenis kerusakan" required hint={j?.indikator_visual ? `Indikator: ${j.indikator_visual}` : undefined}>
-        <Select name="id_jenis" value={j?.id ?? ""} onChange={(e) => setIdJenis(Number(e.target.value))} required>
+        <Select name="id_jenis" value={j?.id ?? ""} onChange={(e) => { setIdJenis(Number(e.target.value)); setCentang(null); }} required>
           {daftarJenis.map((x) => <option key={x.id} value={x.id}>{x.nama_jenis}{x.potensi_struktural ? " ⚠" : ""}</option>)}
         </Select>
       </Field>
@@ -65,7 +67,7 @@ export function FormTemuan({ idInspeksi, hasil, jenis, tingkat, komponen, hasilA
           {saran && <> · saran tingkat <Badge tone={toneTingkat(saran)}>{tingkat.find((t) => t.kode === saran)?.nama}</Badge></>}
         </p>
       </fieldset>
-      <Field label="Tingkat kerusakan" required hint="Saran otomatis dari persentase (batas usulan, dapat disesuaikan oleh penilai).">
+      <Field label="Tingkat kerusakan" required hint="Saran otomatis dari persentase dan indikasi struktural, dapat disesuaikan oleh penilai.">
         <Select name="id_tingkat" value={tingkatTerpilih} onChange={(e) => setIdTingkat(e.target.value)} required>
           <option value="" disabled>Pilih tingkat</option>
           {tingkat.filter((t) => t.kode !== "TR").map((t) => <option key={t.id} value={t.id}>{t.nama}</option>)}
@@ -84,7 +86,7 @@ export function FormTemuan({ idInspeksi, hasil, jenis, tingkat, komponen, hasilA
         </div>
       </details>
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="indikasi_struktural" defaultChecked={j?.potensi_struktural} key={j?.id} className="size-4 accent-aksen-600" /> Indikasi struktural</label>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="indikasi_struktural" checked={struktural} onChange={(e) => setCentang(e.target.checked)} className="size-4 accent-aksen-600" /> Indikasi struktural</label>
         <Select name="status_cakupan" key={`c${j?.id}`} defaultValue={j?.potensi_struktural ? "kajian_lanjutan" : "dalam_cakupan"}>
           <option value="dalam_cakupan">Dalam cakupan</option><option value="luar_cakupan">Luar cakupan</option><option value="kajian_lanjutan">Kajian lanjutan</option>
         </Select>

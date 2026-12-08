@@ -91,3 +91,10 @@ Setiap jenis kerusakan (Permen PU 16/2010 §3.2) dipetakan ke metode untuk tingk
 - Panel GRC 4 mm dikonversi dari HSD M.201 (per lembar 122×244 cm = 2,9768 m²).
 - Talang seng dipadankan ke M.300 Seng Pelat; cat plafon eksterior dipadankan ke M.75 Cat Plafond — periksa kesetaraan spesifikasi.
 - Kriteria AHP *Biaya*: arah preferensi masih usulan (biaya lebih efisien → lebih prioritas) dan harus ditetapkan pakar.
+
+## Keputusan pemakaian acuan
+
+- **Batas biaya perawatan.** Umum: Permen PU 24/2008 (35% / 45% / 65%). Gedung berjenis *rumah negara*: kerusakan ringan 30% mengikuti PP 16/2021 untuk bangunan gedung negara. Bila rusunawa atau gedung lain berstatus bangunan gedung negara, aturan ini perlu diperluas.
+- **Ambang persentase kerusakan (30% / 45%)** dipertahankan. Angkanya sama dengan *Buku Panduan Tata Cara Identifikasi dan Verifikasi Kerusakan* untuk sekolah/madrasah (bagian 2, [salinan di situs Dindikbud Demak](https://dindikbud.demakkab.go.id/wp-content/uploads/2023/03/Penyesuaian-Panduan-Penilaian-Kerusakan-A5-rev-2020.10.21cover-1.pdf)). Itu panduan, bukan peraturan, dan persentase akhirnya gabungan berbobot seluruh komponen; PRISMA menerapkannya per komponen sebagai analogi. Rasio pada formulir Permen PU 16/2010 tidak dipakai karena menghitung elemen yang rusak.
+- **Temuan berindikasi struktural** minimal disarankan *sedang*, mengikuti definisi kualitatif Permen PU 24/2008. Penilai tetap dapat memilih tingkat lain.
+- **Bobot AHP awal** tidak diubah (K1 44%, K4 26%, K3 15%, K2 9%, K5 5%). Tidak ditemukan sumber yang menetapkan angkanya; statusnya tafsiran sampai pakar mengisi matriks, yang otomatis menggantikan penilaian sistem.

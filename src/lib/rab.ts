@@ -28,12 +28,15 @@ export function rasioBiaya(total: number, hsbgn: number | null, luas: number | n
   return (total / (hsbgn * luas)) * 100;
 }
 
-/** Saran tingkat kerusakan dari persentase & batas (usulan, harus divalidasi). */
-export function saranTingkat(persen: number | null, tingkat: { kode: string; batas_bawah: number | null; batas_atas: number | null }[]) {
+/**
+ * Saran tingkat kerusakan dari persentase & batas (usulan, harus divalidasi).
+ * Kerusakan struktural tidak disarankan "ringan": Permen PU 24/2008 membatasi ringan pada komponen non-struktural.
+ */
+export function saranTingkat(persen: number | null, tingkat: { kode: string; batas_bawah: number | null; batas_atas: number | null }[], struktural = false) {
   if (persen === null || persen === undefined) return null;
   if (persen <= 0) return "TR";
   const t = tingkat.find((t) => t.kode !== "TR" && persen >= Number(t.batas_bawah ?? 0) - 0.0011 && persen <= Number(t.batas_atas ?? 100));
-  return t?.kode ?? null;
+  return struktural && t?.kode === "R" ? "S" : (t?.kode ?? null);
 }
 
 export const median = (xs: number[]) => {

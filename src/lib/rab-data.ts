@@ -20,11 +20,19 @@ export async function ambilRAB(s: SupabaseClient, idRab: number) {
   const ids = new Set((items ?? []).map((i) => i.id_temuan));
   const tingkatMaks = (tk ?? []).filter((t) => ids.has(t.id)).sort((a, b) => b.urutan_tingkat - a.urutan_tingkat)[0]?.kode_tingkat ?? null;
   const b = (batas ?? []).find((x) => (x.tingkat_kerusakan as unknown as { kode: string })?.kode === tingkatMaks);
+  // PP 16/2021 membatasi perawatan ringan bangunan gedung negara 30%; gedung lain mengikuti Permen PU 24/2008
+  const negara = gedung?.jenis_hunian === "rumah_negara" && tingkatMaks === "R";
   return {
     rab,
     items: (items ?? []) as RabItem[],
     gedung,
     pengesah: pengesah as { nama: string; jabatan: string | null } | null,
-    batas: b ? { persen: Number(b.persen_maksimum), tingkat: (b.tingkat_kerusakan as unknown as { nama: string }).nama } : null,
+    batas: b
+      ? {
+          persen: negara ? Math.min(30, Number(b.persen_maksimum)) : Number(b.persen_maksimum),
+          tingkat: (b.tingkat_kerusakan as unknown as { nama: string }).nama,
+          dasar: negara ? "PP 16/2021, bangunan gedung negara" : "Permen PU 24/2008",
+        }
+      : null,
   };
 }

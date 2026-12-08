@@ -57,6 +57,7 @@ assert.equal(hitungPajak(1_000_000, 12, 11 / 12).nilai, 110000, "PPN efektif 11%
 assert.ok(Math.abs(rasioBiaya(6_730_000, 6_730_000, 100)! - 1) < 1e-12);
 assert.equal(saranTingkat(25, [{ kode: "R", batas_bawah: 0.001, batas_atas: 30 }, { kode: "S", batas_bawah: 30.001, batas_atas: 45 }, { kode: "B", batas_bawah: 45.001, batas_atas: 100 }]), "R");
 assert.equal(saranTingkat(37.5, [{ kode: "R", batas_bawah: 0.001, batas_atas: 30 }, { kode: "S", batas_bawah: 30.001, batas_atas: 45 }, { kode: "B", batas_bawah: 45.001, batas_atas: 100 }]), "S");
+assert.equal(saranTingkat(10, [{ kode: "R", batas_bawah: 0.001, batas_atas: 30 }], true), "S"); // struktural minimal sedang
 assert.equal(saranTingkat(30.0005, [{ kode: "R", batas_bawah: 0.001, batas_atas: 30 }, { kode: "S", batas_bawah: 30.001, batas_atas: 45 }]), "S");
 assert.equal(median([3, 1, 2]), 2);
 assert.equal(median([4, 1, 2, 3]), 2.5);

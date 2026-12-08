@@ -4,13 +4,16 @@ const DASAR = {
     rumus: ["Persentase kerusakan = nilai rusak / nilai total × 100%"],
     acuan: [
       "PP 16/2021: kerusakan digolongkan ringan, sedang, dan berat.",
+      "Permen PU 24/2008: ringan = terutama komponen non-struktural; sedang = sebagian komponen non-struktural dan/atau struktural; berat = sebagian besar komponen. Karena itu temuan struktural minimal disarankan sedang.",
+      "Buku Panduan Identifikasi dan Verifikasi Kerusakan (sekolah/madrasah): ringan ≤ 30%, sedang > 30–45%, berat > 45%.",
       "Permen PU 24/2008: biaya perawatan paling banyak 35% (ringan), 45% (sedang), 65% (berat) dari harga satuan tertinggi bangunan baru.",
+      "PP 16/2021: untuk bangunan gedung negara, kerusakan ringan paling banyak 30%. PRISMA menerapkannya pada gedung berjenis rumah negara.",
     ],
-    catatan: "Ambang persentase kerusakan fisik per komponen masih usulan; belum divalidasi pakar.",
+    catatan: "Ambang 30% / 45% diambil dari panduan untuk bangunan sekolah, bukan pasal peraturan, dan di sini diterapkan per komponen. Perlu divalidasi pakar.",
   },
   ahp: {
     rumus: ["w = rata-rata baris matriks ternormalisasi (skala 1–9)", "CI = (λmaks − n) / (n − 1)", "CR = CI / RI, diterima bila ≤ 0,10", "Skor global Sᵢ = Σ Wⱼ × wᵢⱼ"],
-    acuan: ["T. L. Saaty, The Analytic Hierarchy Process.", "Beberapa pakar digabung dengan rata-rata geometrik."],
+    acuan: ["T. L. Saaty, The Analytic Hierarchy Process.", "Beberapa pakar digabung dengan rata-rata geometrik.", "Urutan bobot awal: keamanan, pengaruh konstruksi, waktu, biaya, estetika. Keselamatan didahulukan; urutan lengkapnya pertimbangan aplikasi."],
     catatan: "Bobot awal dan skor otomatis adalah tafsiran aplikasi, bukan ketentuan regulasi, dan belum divalidasi pakar.",
   },
   qto: {
