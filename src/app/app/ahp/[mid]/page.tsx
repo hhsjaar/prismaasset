@@ -7,6 +7,7 @@ import { ActionForm, Submit } from "@/components/form";
 import { Alert, Badge, Card, CardHeader, PageHeader, Select, Table, Td, Th, btn, toneStatus } from "@/components/ui";
 import { label } from "@/lib/format";
 import { simpanPerbandinganKriteria, ubahStatusModel, validasiModel } from "../actions";
+import { HapusModel } from "../hapus-model";
 import { MatriksTabel } from "@/components/matriks";
 
 export default async function Model({ params, searchParams }: { params: Promise<{ mid: string }>; searchParams: Promise<{ pakar?: string }> }) {
@@ -29,11 +30,16 @@ export default async function Model({ params, searchParams }: { params: Promise<
         crumbs={[{ href: "/app/ahp", label: "Model AHP" }, { label: `${m.nama_model} v${m.versi}` }]}
         title={<span className="flex flex-wrap items-center gap-3">{m.nama_model} <Badge tone="biru">v{m.versi}</Badge><Badge tone={toneStatus(m.status)}>{label(m.status)}</Badge></span>}
         desc={m.tujuan}
-        action={admin && m.status === "tervalidasi" && (
-          <ActionForm action={ubahStatusModel} hideMessage>
-            <input type="hidden" name="id_model" value={m.id} /><input type="hidden" name="status" value="nonaktif" />
-            <Submit variant="outline" confirm="Nonaktifkan model? Sesi baru tidak dapat memakai model ini.">Nonaktifkan</Submit>
-          </ActionForm>
+        action={admin && (
+          <>
+            {m.status === "tervalidasi" && (
+              <ActionForm action={ubahStatusModel} hideMessage>
+                <input type="hidden" name="id_model" value={m.id} /><input type="hidden" name="status" value="nonaktif" />
+                <Submit variant="outline" confirm="Nonaktifkan model? Sesi baru tidak dapat memakai model ini.">Nonaktifkan</Submit>
+              </ActionForm>
+            )}
+            <HapusModel id={m.id} nama={`${m.nama_model} v${m.versi}`} />
+          </>
         )}
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_420px]">

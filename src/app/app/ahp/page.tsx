@@ -7,6 +7,7 @@ import { ActionForm, Submit } from "@/components/form";
 import { Alert, Badge, Card, CardHeader, Empty, Field, Input, Select, Table, Tabs, Td, Textarea, Th, PageHeader, toneStatus } from "@/components/ui";
 import { label, tanggal } from "@/lib/format";
 import { buatModel, simpanPakar, ubahKriteria, validasiKriteria } from "./actions";
+import { HapusModel } from "./hapus-model";
 
 export const metadata = { title: "Model AHP" };
 
@@ -52,8 +53,8 @@ export default async function AHP({ searchParams }: { searchParams: Promise<{ ta
             {(model.data ?? []).map((m) => {
               const b = (bobot.data ?? []).filter((x) => x.id_model === m.id);
               return (
-                <Link key={m.id} href={`/app/ahp/${m.id}`} className="block">
-                  <Card className="p-5 transition hover:border-biru-300">
+                <Card key={m.id} className="transition hover:border-biru-300">
+                  <Link href={`/app/ahp/${m.id}`} className="block p-5">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-semibold">{m.nama_model}</span>
                       <Badge tone="biru">v{m.versi}</Badge>
@@ -74,8 +75,13 @@ export default async function AHP({ searchParams }: { searchParams: Promise<{ ta
                         {(kriteria.data ?? []).map((k) => <span key={k.id}>{k.nama}: <b className="tabular">{(Number(b.find((x) => x.id_kriteria === k.id)?.bobot ?? 0) * 100).toFixed(2)}%</b></span>)}
                       </div>
                     )}
-                  </Card>
-                </Link>
+                  </Link>
+                  {admin && (
+                    <div className="flex justify-end border-t border-beton-100 px-3 py-2">
+                      <HapusModel id={m.id} nama={`${m.nama_model} v${m.versi}`} />
+                    </div>
+                  )}
+                </Card>
               );
             })}
           </div>

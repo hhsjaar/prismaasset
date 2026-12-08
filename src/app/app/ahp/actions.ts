@@ -1,5 +1,6 @@
 "use server";
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { jalankan, pesanDb } from "@/lib/aksi";
 import { hitungModel } from "@/lib/ahp-server";
@@ -118,4 +119,16 @@ export async function ubahStatusModel(_: ActionState, fd: FormData): Promise<Act
   const s = await createClient();
   const id = Number(fd.get("id_model"));
   return jalankan(() => s.from("ahp_model").update({ status: String(fd.get("status")) }).eq("id", id), [`/app/ahp/${id}`, "/app/ahp"]);
+}
+
+export async function hapusModel(_: ActionState, fd: FormData): Promise<ActionState> {
+  const s = await createClient();
+  const id = Number(fd.get("id_model"));
+  const { count } = await s.from("ahp_sesi").select("id", { count: "exact", head: true }).eq("id_model", id);
+  if (count) return { error: `Model tidak dapat dihapus karena dipakai ${count} sesi penilaian. Hapus sesinya dahulu, atau nonaktifkan model.` };
+  const { data, error } = await s.from("ahp_model").delete().eq("id", id).select("id");
+  if (error) return { error: pesanDb(error) };
+  if (!data.length) return { error: "Model tidak terhapus. Hanya Admin yang dapat menghapus model." };
+  revalidatePath("/app/ahp", "layout");
+  redirect("/app/ahp");
 }

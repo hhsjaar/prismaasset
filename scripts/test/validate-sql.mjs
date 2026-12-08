@@ -97,4 +97,14 @@ await asx(U, `update rab set total_rab=1 where id=(select max(id) from rab)`, "R
 await asx(U, `insert into rab_item(id_rab,uraian_snapshot,satuan_snapshot,volume_snapshot) values ((select max(id) from rab),'x','m2',1)`, "Rincian RAB final terkunci");
 ok((await as(U, `select * from audit_log`)).rows.length === 0, "Audit log hanya untuk Admin");
 ok(Number((await q(`select count(*) n from audit_log where nama_entitas='rab'`))[0].n) >= 2, "Perubahan RAB tercatat di audit log");
+await asx(A, `delete from ahp_model where id=(select id_model from ahp_sesi limit 1)`, "Model yang dipakai sesi tidak dapat dihapus");
+await as(A, `insert into ahp_model(nama_model) values ('Model hapus')`);
+const MH = (await q(`select id from ahp_model where nama_model='Model hapus'`))[0].id;
+await as(A, `insert into ahp_perbandingan_kriteria(id_model,id_pakar,kriteria_i,kriteria_j,nilai_pembilang,nilai_penyebut) values (${MH},(select max(id) from pakar_validasi),(select min(id) from ahp_kriteria),(select max(id) from ahp_kriteria),3,1)`);
+await as(A, `update ahp_model set status='tervalidasi' where id=${MH}`);
+await as(U, `delete from ahp_model where id=${MH}`);
+ok((await q(`select 1 from ahp_model where id=${MH}`)).length === 1, "User tidak dapat menghapus model");
+await as(A, `delete from ahp_model where id=${MH} returning id`);
+ok((await q(`select 1 from ahp_perbandingan_kriteria where id_model=${MH}`)).length === 0, "Admin dapat menghapus model tervalidasi yang belum dipakai, beserta penilaiannya");
+
 console.log("\nSemua validasi SQL lulus.");
