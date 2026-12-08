@@ -1,3 +1,4 @@
+import { Trash2, UserPlus } from "lucide-react";
 import { Modal } from "@/components/modal";
 import { Pencil } from "lucide-react";
 import Link from "next/link";
@@ -6,7 +7,7 @@ import { ActionForm, Submit } from "@/components/form";
 import { Badge, Card, CardHeader, Field, Input, PageHeader, Select } from "@/components/ui";
 import { tanggal } from "@/lib/format";
 import type { Peran } from "@/lib/types";
-import { ubahPengguna } from "./actions";
+import { hapusPengguna, tambahPengguna, ubahPengguna } from "./actions";
 
 export const metadata = { title: "Pengguna" };
 
@@ -18,7 +19,21 @@ export default async function Pengguna() {
   ]);
   return (
     <>
-      <PageHeader title="Pengguna" desc="Aktivasi akun, peran (Admin · User/Operator · Teknisi), dan kewenangan pengesahan RAB. Penugasan gedung diatur dari halaman detail gedung." />
+      <PageHeader
+        title="Pengguna"
+        desc="Akun, peran (Admin · User/Operator · Teknisi), dan kewenangan pengesahan RAB. Penugasan gedung diatur dari halaman detail gedung."
+        action={
+          <Modal size="sm" variant="aksen" trigger={<><UserPlus className="size-4" /> Tambah pengguna</>} title="Tambah pengguna">
+            <ActionForm action={tambahPengguna} className="space-y-3">
+              <Field label="Nama lengkap" required><Input name="nama" required minLength={3} /></Field>
+              <Field label="Email" required><Input name="email" type="email" required autoComplete="off" /></Field>
+              <Field label="Kata sandi awal" required hint="Minimal 8 karakter"><Input name="password" type="password" required minLength={8} autoComplete="new-password" /></Field>
+              <Field label="Peran"><Select name="peran" defaultValue="user">{(Object.keys(namaPeran) as Peran[]).map((p) => <option key={p} value={p}>{namaPeran[p]}</option>)}</Select></Field>
+              <Submit variant="aksen" className="w-full">Buat akun</Submit>
+            </ActionForm>
+          </Modal>
+        }
+      />
       <div className="space-y-3">
         {(data ?? []).map((u) => {
           const g = (tugas ?? []).filter((t) => t.id_pengguna === u.id).map((t) => t.gedung as unknown as { id: number; nama_gedung: string });
@@ -37,6 +52,13 @@ export default async function Pengguna() {
                     {g.length ? g.map((x) => <Link key={x.id} href={`/app/gedung/${x.id}?tab=penugasan`}><Badge>{x.nama_gedung}</Badge></Link>) : u.peran !== "admin" && <span className="text-beton-400">Belum ada penugasan gedung</span>}
                   </div>
                 </div>
+                <div className="flex items-center gap-1">
+                {u.id !== profil.id && (
+                  <ActionForm action={hapusPengguna} hideMessage>
+                    <input type="hidden" name="id" value={u.id} />
+                    <Submit size="sm" variant="ghost" className="text-red-600" confirm={`Hapus akun ${u.nama || u.email} secara permanen? Penugasannya ikut terhapus.`}><Trash2 className="size-3.5" /><span className="sr-only">Hapus akun</span></Submit>
+                  </ActionForm>
+                )}
                 <Modal size="sm" btnSize="sm" variant="outline" trigger={<><Pencil className="size-3.5" /> Ubah</>} title={u.nama || u.email} desc={u.email}>
                   <ActionForm action={ubahPengguna} className="space-y-4">
                     <input type="hidden" name="id" value={u.id} />
@@ -47,6 +69,7 @@ export default async function Pengguna() {
                     <Submit className="w-full">Simpan</Submit>
                   </ActionForm>
                 </Modal>
+                </div>
               </div>
             </Card>
           );

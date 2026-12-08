@@ -20,7 +20,7 @@ Stack: Next.js 15 (App Router) · TypeScript · Tailwind CSS v4 · Supabase (Pos
 
 | Peran | Akses |
 |---|---|
-| **Admin** | Data master & acuan, akun pengguna, penugasan, model AHP, audit, seluruh data. |
+| **Admin** | Data master & acuan, akun pengguna, penugasan, model AHP, audit, seluruh data (tidak membuat inspeksi baru). |
 | **User (pengelola)** | Hanya gedung yang ditugaskan; mengelola inspeksi, prioritas & RAB gedung tersebut; mengesahkan RAB hanya jika diberi izin `boleh_sahkan_rab`. |
 | **Teknisi** | Hanya inspeksi yang ditugaskan kepadanya: hasil pemeriksaan, temuan, pengukuran, foto, masukan teknisi. |
 
@@ -39,7 +39,7 @@ Perintah lain: `npm test` (uji AHP/RAB + uji SQL/RLS di PGlite), `npm run lint`,
 ## Menyiapkan Supabase
 
 1. **Migrasi** — jalankan berurutan di *SQL Editor* Supabase:
-   `supabase/migrations/0001_schema.sql` → `0002_rls.sql` → `0003_seed_acuan_teknis.sql` → `0004_seed_harga_perwal.sql` → `0005_seed_ahsp_kriteria.sql` → `0006_daftar_langsung_aktif.sql` → `0007_kategori_objek_area.sql` → `0008_perbaiki_buat_inspeksi.sql`.
+   `supabase/migrations/0001_schema.sql` → `0002_rls.sql` → `0003_seed_acuan_teknis.sql` → `0004_seed_harga_perwal.sql` → `0005_seed_ahsp_kriteria.sql` → `0006_daftar_langsung_aktif.sql` → `0007_kategori_objek_area.sql` → `0008_perbaiki_buat_inspeksi.sql` → `0009_inspeksi_hanya_operator.sql` → `0010_hapus_pengguna.sql`.
    Atau dengan connection string database:
    ```bash
    SUPABASE_DB_URL="postgresql://postgres:<password>@db.<ref>.supabase.co:5432/postgres" npm run db:push

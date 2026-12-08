@@ -69,13 +69,6 @@ export async function tambahRuang(_: ActionState, fd: FormData): Promise<ActionS
   );
 }
 
-export async function hapusBaris(_: ActionState, fd: FormData): Promise<ActionState> {
-  const s = await createClient();
-  const tabel = String(fd.get("tabel"));
-  if (!["area_bangunan", "ruang"].includes(tabel)) return { error: "Tabel tidak valid." };
-  return jalankan(() => s.from(tabel).delete().eq("id", Number(fd.get("id"))), [`/app/gedung/${fd.get("id_gedung")}`], "Dihapus.");
-}
-
 export async function tambahPenugasan(_: ActionState, fd: FormData): Promise<ActionState> {
   const s = await createClient();
   return jalankan(

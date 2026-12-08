@@ -5,7 +5,7 @@ import { FormInspeksi } from "../form-inspeksi";
 export const metadata = { title: "Inspeksi baru" };
 
 export default async function Baru({ searchParams }: { searchParams: Promise<{ gedung?: string }> }) {
-  const { supabase } = await wajib(["admin", "user"]);
+  const { supabase } = await wajib(["user"]);
   const sp = await searchParams;
   return (
     <>

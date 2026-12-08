@@ -63,9 +63,7 @@ ok((await as(X, `select * from komponen`)).rows.length === 0, "Akun nonaktif tid
 await asx(U, `insert into gedung(kode_gedung,nama_gedung,luas_lantai_m2) values ('G3','x',10)`, "User tidak dapat menambah gedung (data induk)");
 await asx(U, `insert into inspeksi(id_gedung,id_pembuat) values (2,'${U}')`, "User tidak dapat membuat inspeksi pada gedung tanpa penugasan");
 // aplikasi memakai insert ... returning, sehingga kebijakan SELECT harus meloloskan baris yang baru dibuat
-await as(A, `insert into inspeksi(id_gedung,id_pembuat) values (2,'${A}') returning id`);
-ok(true, "Admin dapat membuat inspeksi dan menerima id-nya");
-await as(A, `delete from inspeksi where id_pembuat='${A}'`);
+await asx(A, `insert into inspeksi(id_gedung,id_pembuat) values (2,'${A}') returning id`, "Admin tidak dapat membuat inspeksi");
 await as(U, `insert into inspeksi(id_gedung,id_pembuat,id_teknisi,id_periode) values (1,'${U}','${T}',1) returning id`);
 ok(true, "User dapat membuat inspeksi dan menerima id-nya");
 ok((await as(T, `select * from inspeksi`)).rows.length === 1, "Teknisi melihat inspeksi yang ditugaskan");
@@ -106,5 +104,14 @@ await as(U, `delete from ahp_model where id=${MH}`);
 ok((await q(`select 1 from ahp_model where id=${MH}`)).length === 1, "User tidak dapat menghapus model");
 await as(A, `delete from ahp_model where id=${MH} returning id`);
 ok((await q(`select 1 from ahp_perbandingan_kriteria where id_model=${MH}`)).length === 0, "Admin dapat menghapus model tervalidasi yang belum dipakai, beserta penilaiannya");
+
+// 0010: hapus pengguna hanya oleh admin
+const Z = "00000000-0000-0000-0000-0000000000e1";
+await q(`insert into auth.users (id, email) values ('${Z}', 'hapus@test.id')`);
+await asx(U, `select public.hapus_pengguna('${Z}')`, "Operator tidak dapat menghapus pengguna");
+await asx(A, `select public.hapus_pengguna('${A}')`, "Admin tidak dapat menghapus akunnya sendiri");
+await as(A, `select public.hapus_pengguna('${Z}')`);
+const sisaZ = await q(`select 1 from auth.users where id = '${Z}'`);
+ok((sisaZ.rows ?? sisaZ).length === 0, "Admin dapat menghapus pengguna");
 
 console.log("\nSemua validasi SQL lulus.");

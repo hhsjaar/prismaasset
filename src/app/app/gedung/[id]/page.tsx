@@ -1,13 +1,14 @@
+import { Aksi, Hapus, Ubah } from "@/components/crud";
 import { Modal } from "@/components/modal";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus } from "lucide-react";
 import { wajib } from "@/lib/auth";
 import { ActionForm, Submit } from "@/components/form";
 import { Badge, Card, CardHeader, Dl, Empty, Field, Input, PageHeader, Select, Table, Tabs, Td, Th, toneStatus } from "@/components/ui";
 import { angka, label, tanggal } from "@/lib/format";
 import { FieldsGedung } from "../form-gedung";
-import { hapusBaris, tambahArea, tambahPenugasan, tambahRuang, ubahGedung, ubahStatusPenugasan } from "../actions";
+import { tambahArea, tambahPenugasan, tambahRuang, ubahGedung, ubahStatusPenugasan } from "../actions";
 
 const KATEGORI: Record<string, string> = { sarusun: "Sarusun", privat: "Privat", semi_privat: "Semi Privat", publik: "Publik", lainnya: "Lainnya" };
 const JENIS_AREA = ["tower", "lantai", "unit", "koridor", "tangga", "atap", "fasad", "lainnya"];
@@ -39,6 +40,7 @@ export default async function DetailGedung({ params, searchParams }: { params: P
       <PageHeader
         crumbs={[{ href: "/app/gedung", label: "Gedung" }, { label: g.kode_gedung }]}
         title={g.nama_gedung}
+        action={admin && <Hapus e="gedung" row={g} ke="/app/gedung" tanya={`Hapus gedung ${g.nama_gedung} beserta area, ruang, dan penugasannya? Gedung yang sudah memiliki inspeksi tidak dapat dihapus.`} />}
         desc={`${g.alamat ?? ""}${g.alamat ? " · " : ""}${g.jumlah_lantai} lantai · ${angka(g.luas_lantai_m2)} m² · ${label(g.klasifikasi)}`}
       />
       <Tabs items={tabs} active={tab} />
@@ -122,12 +124,7 @@ export default async function DetailGedung({ params, searchParams }: { params: P
                       <Badge tone="netral">{KATEGORI[a.kategori_objek] ?? label(a.kategori_objek)}</Badge>
                       {a.lantai && <span className="text-xs text-beton-500">Lantai {a.lantai}</span>}
                     </div>
-                    {admin && (
-                      <ActionForm action={hapusBaris} hideMessage>
-                        <input type="hidden" name="tabel" value="area_bangunan" /><input type="hidden" name="id" value={a.id} /><input type="hidden" name="id_gedung" value={g.id} />
-                        <Submit variant="ghost" size="sm" confirm={`Hapus area ${a.kode_area} beserta ruangnya?`}><Trash2 className="size-4" /></Submit>
-                      </ActionForm>
-                    )}
+                    {admin && <Aksi><Ubah e="area" row={a} /><Hapus e="area" row={a} tanya={`Hapus area ${a.kode_area} beserta ruangnya?`} /></Aksi>}
                   </div>
                   <div className="px-5 py-3">
                     {rs.length ? (
@@ -135,12 +132,7 @@ export default async function DetailGedung({ params, searchParams }: { params: P
                         {rs.map((r) => (
                           <span key={r.id} className="inline-flex items-center gap-1.5 rounded-md bg-beton-100 px-2.5 py-1 text-xs">
                             <b>{r.kode_ruang}</b> {r.nama_ruang} <span className="text-beton-500">· {r.fungsi}</span>
-                            {admin && (
-                              <ActionForm action={hapusBaris} hideMessage className="inline">
-                                <input type="hidden" name="tabel" value="ruang" /><input type="hidden" name="id" value={r.id} /><input type="hidden" name="id_gedung" value={g.id} />
-                                <button className="text-beton-400 hover:text-red-600" aria-label="Hapus ruang">×</button>
-                              </ActionForm>
-                            )}
+                            {admin && <Aksi><Ubah e="ruang" row={r} /><Hapus e="ruang" row={r} tanya={`Hapus ruang ${r.kode_ruang}?`} /></Aksi>}
                           </span>
                         ))}
                       </div>
@@ -207,11 +199,15 @@ export default async function DetailGedung({ params, searchParams }: { params: P
                         <Td className="text-xs">{tanggal(t.tanggal_mulai)} – {t.tanggal_selesai ? tanggal(t.tanggal_selesai) : "sekarang"}</Td>
                         <Td><Badge tone={toneStatus(t.status)}>{label(t.status)}</Badge></Td>
                         <Td>
+                          <Aksi>
                           <ActionForm action={ubahStatusPenugasan} hideMessage>
                             <input type="hidden" name="id_pengguna" value={t.id_pengguna} /><input type="hidden" name="id_gedung" value={g.id} /><input type="hidden" name="tanggal_mulai" value={t.tanggal_mulai} />
                             <input type="hidden" name="status" value={t.status === "aktif" ? "nonaktif" : "aktif"} />
                             <Submit variant="outline" size="sm">{t.status === "aktif" ? "Nonaktifkan" : "Aktifkan"}</Submit>
                           </ActionForm>
+                          <Ubah e="penugasan" row={t} />
+                          <Hapus e="penugasan" row={t} tanya={`Hapus penugasan ${u?.nama}?`} />
+                          </Aksi>
                         </Td>
                       </tr>
                     );

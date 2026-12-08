@@ -11,6 +11,8 @@ const P = (id: FormDataEntryValue | number | null) => [`/app/inspeksi/${id}`];
 export async function buatInspeksi(_: ActionState, fd: FormData): Promise<ActionState> {
   const s = await createClient();
   const { data: u } = await s.auth.getUser();
+  const { data: p } = await s.from("pengguna").select("peran").eq("id", u.user?.id ?? "").maybeSingle();
+  if (p?.peran !== "user") return { error: "Inspeksi baru hanya dapat dibuat oleh Operator." };
   const { data, error } = await s
     .from("inspeksi")
     .insert({

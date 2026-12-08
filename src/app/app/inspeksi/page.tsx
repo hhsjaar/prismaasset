@@ -1,3 +1,4 @@
+import { Hapus } from "@/components/crud";
 import Link from "next/link";
 import { ClipboardList } from "lucide-react";
 import { wajib } from "@/lib/auth";
@@ -25,7 +26,7 @@ export default async function InspeksiList({ searchParams }: { searchParams: Pro
       <PageHeader
         title="Inspeksi"
         desc={profil.peran === "teknisi" ? "Inspeksi yang ditugaskan kepada Anda." : "Kegiatan pemeriksaan kondisi komponen arsitektural per gedung."}
-        action={profil.peran !== "teknisi" && <ModalInspeksiBaru s={supabase} />}
+        action={profil.peran === "user" && <ModalInspeksiBaru s={supabase} />}
       />
       <form className="mb-4 flex flex-wrap gap-2">
         <Select name="gedung" defaultValue={sp.gedung ?? ""} className="w-auto min-w-48">
@@ -41,7 +42,7 @@ export default async function InspeksiList({ searchParams }: { searchParams: Pro
       <Card>
         {data?.length ? (
           <Table>
-            <thead><tr><Th>Kode</Th><Th>Gedung</Th><Th>Tanggal</Th><Th>Jenis</Th><Th>Teknisi</Th><Th className="text-right">Temuan</Th><Th>Status</Th></tr></thead>
+            <thead><tr><Th>Kode</Th><Th>Gedung</Th><Th>Tanggal</Th><Th>Jenis</Th><Th>Teknisi</Th><Th className="text-right">Temuan</Th><Th>Status</Th><Th /></tr></thead>
             <tbody>
               {data.map((i) => {
                 const g = i.gedung as unknown as { kode_gedung: string; nama_gedung: string };
@@ -54,6 +55,7 @@ export default async function InspeksiList({ searchParams }: { searchParams: Pro
                     <Td>{(i.teknisi as unknown as { nama: string } | null)?.nama ?? "—"}</Td>
                     <Td className="tabular text-right">{jml.get(i.id) ?? 0}</Td>
                     <Td><Badge tone={toneStatus(i.status)}>{label(i.status)}</Badge></Td>
+                    <Td className="text-right">{(profil.peran === "admin" || (profil.peran === "user" && i.status === "draft")) && <Hapus e="inspeksi" row={i} tanya={`Hapus inspeksi ${i.kode} beserta seluruh hasil dan temuannya?`} />}</Td>
                   </tr>
                 );
               })}

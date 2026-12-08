@@ -1,3 +1,4 @@
+import { Aksi, Hapus, Tambah, Ubah } from "@/components/crud";
 import { Pencil, Plus } from "lucide-react";
 import { Modal } from "@/components/modal";
 import Link from "next/link";
@@ -7,7 +8,7 @@ import { ActionForm, Submit } from "@/components/form";
 import { Alert, Badge, Card, CardHeader, Empty, Field, Input, Select, Table, Td, Th, btn, toneStatus } from "@/components/ui";
 import { angka, label, rupiah, tanggal } from "@/lib/format";
 import { median } from "@/lib/rab";
-import { buatSurvei, tambahVendor, terapkanSurvei, ubahHargaDasar, ubahHsbgn, ubahPeriode } from "./actions";
+import { buatSurvei, tambahVendor, terapkanSurvei, ubahHargaDasar, ubahHsbgn } from "./actions";
 import { StatusValidasi } from "./validasi-form";
 
 async function periodeAktif(s: SupabaseClient) {
@@ -21,10 +22,14 @@ export async function TabAHSP({ s, admin, item }: { s: SupabaseClient; admin: bo
   const harga = aktif ? await hargaItems(s, aktif.id, (items ?? []).map((i) => i.id)) : new Map();
   const dipilih = item ? (items ?? []).find((i) => String(i.id) === item) : null;
   const h = dipilih ? harga.get(dipilih.id) : null;
+  const ahsp = dipilih?.ahsp as { id: number; kode_ahsp: string | null; status_validasi: string; catatan: string | null } | null | undefined;
+  const [{ data: koefisien }, { data: sd }] = admin && ahsp
+    ? await Promise.all([s.from("ahsp_koefisien").select("*").eq("id_ahsp", ahsp.id), s.from("sumber_daya").select("kode_sd,nama,satuan").order("kode_sd").limit(2000)])
+    : [{ data: null }, { data: null }];
   return (
     <div className="grid gap-6 xl:grid-cols-[1fr_460px]">
       <Card className="min-w-0">
-        <CardHeader title="Item pekerjaan & harga satuan pekerjaan" desc={`Periode: ${aktif?.nama_periode ?? "—"} · BU ${aktif?.biaya_umum_keuntungan ?? "—"}% · harga belum termasuk PPN`} />
+        <CardHeader title="Item pekerjaan & harga satuan pekerjaan" desc={`Periode: ${aktif?.nama_periode ?? "—"} · BU ${aktif?.biaya_umum_keuntungan ?? "—"}% · harga belum termasuk PPN`} action={admin && <Tambah e="item" />} />
         <Table>
           <thead><tr><Th>Kode</Th><Th>Uraian</Th><Th>Sat</Th><Th className="text-right">HSP</Th><Th>Koefisien</Th></tr></thead>
           <tbody>
@@ -46,7 +51,19 @@ export async function TabAHSP({ s, admin, item }: { s: SupabaseClient; admin: bo
       <div>
         {dipilih && h ? (
           <Card className="sticky top-20">
-            <CardHeader title={`${dipilih.kode} · ${dipilih.uraian}`} desc={dipilih.dasar_koefisien} />
+            <CardHeader title={`${dipilih.kode} · ${dipilih.uraian}`} desc={dipilih.dasar_koefisien} action={admin && <Aksi><Ubah e="item" row={dipilih} /><Hapus e="item" row={dipilih} ke="/app/referensi?tab=ahsp" tanya={`Hapus item ${dipilih.kode} beserta AHSP-nya? Item yang sudah dipakai QTO tidak dapat dihapus.`} /></Aksi>} />
+            {admin && (
+              <div className="flex flex-wrap items-center gap-1 border-b border-beton-100 px-4 py-2">
+                {ahsp ? (
+                  <>
+                    <Tambah e="koefisien" variant="outline" tetap={{ id_ahsp: ahsp.id }} opsi={{ kode_sd: (sd ?? []).map((x) => [x.kode_sd, `${x.kode_sd} · ${x.nama} (${x.satuan})`]) }} />
+                    <span className="ml-auto text-xs text-beton-500">AHSP {ahsp.kode_ahsp ?? ""}</span>
+                    <Ubah e="ahsp" row={ahsp} />
+                    <Hapus e="ahsp" row={ahsp} tanya="Hapus AHSP beserta seluruh koefisiennya?" />
+                  </>
+                ) : <Tambah e="ahsp" variant="outline" tetap={{ id_item: dipilih.id }} />}
+              </div>
+            )}
             <Table>
               <thead><tr><Th>Sumber daya</Th><Th className="text-right">Koef</Th><Th className="text-right">Harga</Th><Th className="text-right">Jumlah</Th></tr></thead>
               <tbody>
@@ -55,7 +72,10 @@ export async function TabAHSP({ s, admin, item }: { s: SupabaseClient; admin: bo
                     <Td className="max-w-[180px] whitespace-normal text-xs"><span className="text-beton-500">{k.kode_sd}</span> {k.nama}<span className="block text-beton-400">{k.jenis}</span></Td>
                     <Td className="tabular text-right text-xs">{angka(k.koefisien, 4)} {k.satuan}</Td>
                     <Td className="tabular text-right text-xs">{k.harga === null ? <Badge tone="merah">survei</Badge> : rupiah(k.harga)}</Td>
-                    <Td className="tabular text-right text-xs">{k.harga === null ? "—" : rupiah(k.koefisien * k.harga, 2)}</Td>
+                    <Td className="tabular text-right text-xs">
+                      {k.harga === null ? "—" : rupiah(k.koefisien * k.harga, 2)}
+                      {koefisien?.filter((x) => x.kode_sd === k.kode_sd).map((x) => <span key={x.id} className="mt-1 block"><Aksi><Ubah e="koefisien" row={x} /><Hapus e="koefisien" row={x} tanya={`Hapus koefisien ${k.nama}?`} /></Aksi></span>)}
+                    </Td>
                   </tr>
                 ))}
               </tbody>
@@ -86,7 +106,7 @@ export async function TabHarga({ s, admin, q, jenis, hal }: { s: SupabaseClient;
   const link = (p: number) => `?${new URLSearchParams({ tab: "harga", ...(q ? { q } : {}), ...(jenis ? { jenis } : {}), hal: String(p) })}`;
   return (
     <Card>
-      <CardHeader title="Harga satuan dasar (HSD)" desc={`${aktif?.nama_periode ?? ""} — ${aktif?.dasar_hukum ?? ""}. Harga belum termasuk PPN.`} />
+      <CardHeader title="Harga satuan dasar (HSD)" desc={`${aktif?.nama_periode ?? ""} — ${aktif?.dasar_hukum ?? ""}. Harga belum termasuk PPN.`} action={admin && <Tambah e="sumberDaya" />} />
       <form className="flex flex-wrap gap-2 border-b border-beton-100 p-4">
         <input type="hidden" name="tab" value="harga" />
         <Input name="q" defaultValue={q} placeholder="Cari nama / kode (mis. semen, L.01)" className="max-w-xs" />
@@ -95,7 +115,7 @@ export async function TabHarga({ s, admin, q, jenis, hal }: { s: SupabaseClient;
         <span className="ml-auto self-center text-sm text-beton-500">{count ?? 0} sumber daya</span>
       </form>
       <Table>
-        <thead><tr><Th>Kode</Th><Th>Nama</Th><Th>Jenis</Th><Th>Satuan</Th><Th className="text-right">Harga</Th><Th>Sumber</Th></tr></thead>
+        <thead><tr><Th>Kode</Th><Th>Nama</Th><Th>Jenis</Th><Th>Satuan</Th><Th className="text-right">Harga</Th><Th>Sumber</Th>{admin && <Th />}</tr></thead>
         <tbody>
           {(data ?? []).map((r) => {
             const h = (r.harga_dasar as { harga: number; sumber: string; keterangan: string | null; id_periode: number }[]).find((x) => x.id_periode === aktif?.id);
@@ -119,6 +139,7 @@ export async function TabHarga({ s, admin, q, jenis, hal }: { s: SupabaseClient;
                   </span>
                 </Td>
                 <Td className="text-xs">{h ? label(h.sumber) : "—"}{h?.keterangan && <span className="block text-beton-500">{h.keterangan}</span>}</Td>
+                {admin && <Td><Aksi><Ubah e="sumberDaya" row={r} /><Hapus e="sumberDaya" row={r} tanya={`Hapus ${r.nama} beserta harga dasar dan surveinya? Yang dipakai AHSP tidak dapat dihapus.`} /></Aksi></Td>}
               </tr>
             );
           })}
@@ -141,33 +162,22 @@ export async function TabPeriode({ s, admin }: { s: SupabaseClient; admin: boole
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <Card>
-        <CardHeader title="Periode harga" desc="PPN 12% dengan DPP nilai lain 11/12 (PMK 131/2024) → tarif efektif 11%." />
+        <CardHeader title="Periode harga" desc="PPN 12% dengan DPP nilai lain 11/12 (PMK 131/2024) → tarif efektif 11%." action={admin && <Tambah e="periode" />} />
         <div className="divide-y divide-beton-100">
           {semua.map((p) => (
             <div key={p.id} className="space-y-2 p-5 text-sm">
               <p className="flex flex-wrap items-center gap-2 font-semibold">{p.nama_periode} <Badge tone={toneStatus(p.status)}>{label(p.status)}</Badge></p>
               <p className="text-xs text-beton-600">{p.dasar_hukum} · {tanggal(p.berlaku_mulai)} – {tanggal(p.berlaku_sampai)} · {p.lokasi}</p>
               <p>PPN {p.tarif_ppn}% × DPP {p.dpp_faktor} · BU {p.biaya_umum_keuntungan}%</p>
-              {admin && (
-                <Modal size="sm" btnSize="sm" variant="outline" trigger={<><Pencil className="size-3.5" /> Ubah</>} title="Ubah periode harga" desc={p.nama_periode}>
-                <ActionForm action={ubahPeriode} className="grid grid-cols-2 gap-3">
-                  <input type="hidden" name="id" value={p.id} />
-                  <Field label="PPN %"><Input name="tarif_ppn" type="number" step="0.01" defaultValue={p.tarif_ppn} /></Field>
-                  <Field label="Faktor DPP"><Input name="dpp_faktor" type="number" step="0.000001" defaultValue={p.dpp_faktor} /></Field>
-                  <Field label="BU %" hint="maks 15"><Input name="biaya_umum_keuntungan" type="number" step="0.01" max={15} defaultValue={p.biaya_umum_keuntungan} /></Field>
-                  <Field label="Status"><Select name="status" defaultValue={p.status}><option value="draft">Draft</option><option value="aktif">Aktif</option><option value="arsip">Arsip</option></Select></Field>
-                  <div className="col-span-2"><Submit className="w-full">Simpan</Submit></div>
-                </ActionForm>
-                </Modal>
-              )}
+              {admin && <Aksi><Ubah e="periode" row={p} /><Hapus e="periode" row={p} tanya={`Hapus periode ${p.nama_periode}? Harga dasar, HSBGN, dan survei periode ini IKUT TERHAPUS.`} /></Aksi>}
             </div>
           ))}
         </div>
       </Card>
       <Card>
-        <CardHeader title="HSBGN per m² (termasuk PPN)" desc="Perwal Kota Semarang No. 30/2025 Lampiran I — pembanding rasio biaya." />
+        <CardHeader title="HSBGN per m² (termasuk PPN)" desc="Perwal Kota Semarang No. 30/2025 Lampiran I — pembanding rasio biaya." action={admin && <Tambah e="hsbgn" opsi={{ id_periode: semua.map((p) => [p.id, p.nama_periode]) }} />} />
         <Table>
-          <thead><tr><Th>Klasifikasi</Th><Th className="text-right">Harga / m²</Th><Th>Validasi</Th></tr></thead>
+          <thead><tr><Th>Klasifikasi</Th><Th className="text-right">Harga / m²</Th><Th>Validasi</Th>{admin && <Th />}</tr></thead>
           <tbody>
             {(hsbgn ?? []).map((h) => (
               <tr key={h.id}>
@@ -187,6 +197,7 @@ export async function TabPeriode({ s, admin }: { s: SupabaseClient; admin: boole
                   </span>
                 </Td>
                 <Td><StatusValidasi tabel="hsbgn" id={h.id} status={h.status_validasi} admin={admin} /></Td>
+                {admin && <Td><Hapus e="hsbgn" row={h} /></Td>}
               </tr>
             ))}
           </tbody>
@@ -243,10 +254,16 @@ export async function TabSurvei({ s, admin, peran }: { s: SupabaseClient; admin:
                 desc={`v${sv.versi} · ${tanggal(sv.tanggal)} · ${sv.lokasi ?? "—"} · petugas ${(sv.petugas as unknown as { nama: string } | null)?.nama ?? "—"}`}
                 action={<div className="text-right"><p className="text-xs text-beton-500">Median</p><p className="tabular font-bold">{m === null ? "—" : `${rupiah(m, 2)}/${sd?.satuan}`}</p></div>}
               />
+              {(admin || sv.status === "draft") && bisa && (
+                <div className="flex justify-end gap-1 px-4 py-1">
+                  <Ubah e="survei" row={sv} />
+                  <Hapus e="survei" row={sv} tanya="Hapus survei beserta penawaran vendornya? Harga yang sudah diterapkan tetap ada." />
+                </div>
+              )}
               {vendor.length > 0 && (
                 <Table>
-                  <thead><tr><Th>Vendor</Th><Th className="text-right">Penawaran</Th><Th>PPN</Th><Th className="text-right">Normalisasi</Th></tr></thead>
-                  <tbody>{vendor.map((v) => <tr key={v.id}><Td>{v.nama_vendor}<span className="block text-xs text-beton-500">{v.kontak}</span></Td><Td className="tabular text-right">{rupiah(v.harga_penawaran)} / {v.satuan}</Td><Td>{v.termasuk_ppn ? "termasuk" : "belum"}</Td><Td className="tabular text-right">{rupiah(v.harga_normalisasi, 2)}</Td></tr>)}</tbody>
+                  <thead><tr><Th>Vendor</Th><Th className="text-right">Penawaran</Th><Th>PPN</Th><Th className="text-right">Normalisasi</Th><Th /></tr></thead>
+                  <tbody>{vendor.map((v) => <tr key={v.id}><Td>{v.nama_vendor}<span className="block text-xs text-beton-500">{v.kontak}</span></Td><Td className="tabular text-right">{rupiah(v.harga_penawaran)} / {v.satuan}</Td><Td>{v.termasuk_ppn ? "termasuk" : "belum"}</Td><Td className="tabular text-right">{rupiah(v.harga_normalisasi, 2)}</Td><Td className="text-right">{sv.status === "draft" && bisa && <Hapus e="vendor" row={v} />}</Td></tr>)}</tbody>
                 </Table>
               )}
               {sv.status === "draft" && bisa && (
@@ -280,13 +297,13 @@ export async function TabSurvei({ s, admin, peran }: { s: SupabaseClient; admin:
   );
 }
 
-export async function TabSumber({ s }: { s: SupabaseClient }) {
+export async function TabSumber({ s, admin }: { s: SupabaseClient; admin: boolean }) {
   const { data } = await s.from("sumber_acuan").select("*").order("tahun", { ascending: false });
   return (
     <Card>
-      <CardHeader title="Sumber acuan" desc="Setiap data acuan menyimpan sumber agar dapat ditelusuri." />
+      <CardHeader title="Sumber acuan" desc="Setiap data acuan menyimpan sumber agar dapat ditelusuri." action={admin && <Tambah e="sumberAcuan" />} />
       <Table>
-        <thead><tr><Th>Kode</Th><Th>Dokumen</Th><Th>Judul</Th><Th>Pasal / lampiran</Th></tr></thead>
+        <thead><tr><Th>Kode</Th><Th>Dokumen</Th><Th>Judul</Th><Th>Pasal / lampiran</Th>{admin && <Th />}</tr></thead>
         <tbody>
           {(data ?? []).map((r) => (
             <tr key={r.id}>
@@ -294,6 +311,7 @@ export async function TabSumber({ s }: { s: SupabaseClient }) {
               <Td className="text-xs">{r.jenis_dokumen}{r.nomor ? ` No. ${r.nomor}` : ""}{r.tahun ? ` (${r.tahun})` : ""}</Td>
               <Td className="max-w-lg whitespace-normal">{r.judul}</Td>
               <Td className="max-w-xs whitespace-normal text-xs">{r.pasal_lampiran ?? "—"}</Td>
+              {admin && <Td><Aksi><Ubah e="sumberAcuan" row={r} /><Hapus e="sumberAcuan" row={r} tanya={`Hapus sumber ${r.kode}? Data acuan yang merujuknya kehilangan rujukan.`} /></Aksi></Td>}
             </tr>
           ))}
         </tbody>

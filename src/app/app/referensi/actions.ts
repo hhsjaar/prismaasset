@@ -50,15 +50,6 @@ export async function ubahHargaDasar(_: ActionState, fd: FormData): Promise<Acti
   );
 }
 
-export async function ubahPeriode(_: ActionState, fd: FormData): Promise<ActionState> {
-  const s = await createClient();
-  return jalankan(
-    () => s.from("periode_harga").update({ tarif_ppn: num(fd.get("tarif_ppn")), dpp_faktor: num(fd.get("dpp_faktor")), biaya_umum_keuntungan: num(fd.get("biaya_umum_keuntungan")), status: str(fd.get("status")) }).eq("id", Number(fd.get("id"))),
-    P,
-    "Periode harga diperbarui.",
-  );
-}
-
 export async function ubahHsbgn(_: ActionState, fd: FormData): Promise<ActionState> {
   const s = await createClient();
   return jalankan(() => s.from("hsbgn").update({ harga_per_m2: num(fd.get("harga_per_m2")) }).eq("id", Number(fd.get("id"))), P);

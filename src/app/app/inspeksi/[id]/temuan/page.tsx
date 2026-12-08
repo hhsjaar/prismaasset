@@ -1,3 +1,4 @@
+import { Hapus } from "@/components/crud";
 import { Modal } from "@/components/modal";
 import Link from "next/link";
 import { AlertTriangle, Camera, Plus } from "lucide-react";
@@ -41,7 +42,7 @@ export default async function DaftarTemuan({ params, searchParams }: { params: P
         />
         {t.length ? (
           <Table>
-            <thead><tr><Th>Kode</Th><Th>Lokasi · komponen</Th><Th>Jenis</Th><Th>Tingkat</Th><Th className="text-right">% rusak</Th><Th>Cakupan</Th><Th>Rencana</Th></tr></thead>
+            <thead><tr><Th>Kode</Th><Th>Lokasi · komponen</Th><Th>Jenis</Th><Th>Tingkat</Th><Th className="text-right">% rusak</Th><Th>Cakupan</Th><Th>Rencana</Th><Th /></tr></thead>
             <tbody>
               {t.map((x) => {
                 const r = rp.get(x.id);
@@ -57,6 +58,7 @@ export default async function DaftarTemuan({ params, searchParams }: { params: P
                     <Td className="tabular text-right">{persen(x.persentase_kerusakan)}</Td>
                     <Td><Badge tone={toneStatus(x.status_cakupan)}>{label(x.status_cakupan)}</Badge></Td>
                     <Td>{r ? <Badge tone={toneStatus(r.status_validasi)}>{r.kode_metode} v{r.versi}</Badge> : <span className="text-xs text-beton-400">belum</span>}</Td>
+                    <Td className="text-right"><Hapus e="temuan" row={x} tanya={`Hapus temuan ${x.kode} beserta pengukuran, foto, dan rencananya?`} /></Td>
                   </tr>
                 );
               })}

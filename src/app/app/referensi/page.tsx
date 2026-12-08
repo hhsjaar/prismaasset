@@ -26,7 +26,7 @@ export default async function Referensi({ searchParams }: { searchParams: Promis
       {tab === "harga" && <TabHarga s={s} admin={admin} q={sp.q} jenis={sp.jenis} hal={sp.hal} />}
       {tab === "periode" && <TabPeriode s={s} admin={admin} />}
       {tab === "survei" && <TabSurvei s={s} admin={admin} peran={profil.peran} />}
-      {tab === "sumber" && <TabSumber s={s} />}
+      {tab === "sumber" && <TabSumber s={s} admin={admin} />}
     </>
   );
 }

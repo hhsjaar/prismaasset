@@ -1,3 +1,4 @@
+import { Aksi, Hapus, Tambah, Ubah } from "@/components/crud";
 import { Pencil, Plus, ShieldCheck } from "lucide-react";
 import { Modal } from "@/components/modal";
 import Link from "next/link";
@@ -77,7 +78,8 @@ export default async function AHP({ searchParams }: { searchParams: Promise<{ ta
                     )}
                   </Link>
                   {admin && (
-                    <div className="flex justify-end border-t border-beton-100 px-3 py-2">
+                    <div className="flex justify-end gap-1 border-t border-beton-100 px-3 py-2">
+                      <Ubah e="model" row={m} />
                       <HapusModel id={m.id} nama={`${m.nama_model} v${m.versi}`} />
                     </div>
                   )}
@@ -90,6 +92,7 @@ export default async function AHP({ searchParams }: { searchParams: Promise<{ ta
 
       {tab === "kriteria" && (
         <div className="space-y-4">
+          {admin && <div className="flex justify-end"><Tambah e="kriteria" size="md" tetap={{ urutan: (kriteria.data?.length ?? 0) + 1 }} /></div>}
           <Alert tone="biru">Definisi kriteria mengikuti Tabel 4.15 proposal. Arah preferensi <b>Biaya</b> masih berupa usulan dan perlu ditetapkan pakar. Kriteria terkunci setelah dipakai pada penilaian.</Alert>
           {(kriteria.data ?? []).map((k) => {
             const v = (validasi.data ?? []).filter((x) => x.id_kriteria === k.id);
@@ -105,11 +108,12 @@ export default async function AHP({ searchParams }: { searchParams: Promise<{ ta
                   <p><b>Arah preferensi:</b> {k.arah_preferensi}</p>
                   {v.length > 0 && (
                     <ul className="space-y-1 text-xs text-beton-600">
-                      {v.map((x) => <li key={x.id}>{tanggal(x.tanggal)} · {(x.pakar_validasi as unknown as { nama: string })?.nama} · <b>{label(x.status)}</b>{x.catatan ? ` — ${x.catatan}` : ""}</li>)}
+                      {v.map((x) => <li key={x.id} className="flex items-center gap-1">{tanggal(x.tanggal)} · {(x.pakar_validasi as unknown as { nama: string })?.nama} · <b>{label(x.status)}</b>{x.catatan ? ` — ${x.catatan}` : ""}{admin && <Hapus e="validasiKriteria" row={x} />}</li>)}
                     </ul>
                   )}
                   {admin && (
-                    <div className="flex flex-wrap gap-2 pt-1">
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      <Hapus e="kriteria" row={k} tanya={`Hapus kriteria ${k.nama}? Riwayat validasinya ikut terhapus.`} />
                       {!k.terkunci && (
                         <Modal btnSize="sm" variant="outline" trigger={<><Pencil className="size-3.5" /> Ubah kriteria</>} title={`Ubah kriteria ${k.kode}`}>
                           <ActionForm action={ubahKriteria} className="space-y-3">
@@ -161,10 +165,10 @@ export default async function AHP({ searchParams }: { searchParams: Promise<{ ta
             />
             {pakar.data?.length ? (
               <Table>
-                <thead><tr><Th>Nama</Th><Th>Jabatan / instansi</Th><Th>Kompetensi</Th><Th>Pengalaman</Th></tr></thead>
+                <thead><tr><Th>Nama</Th><Th>Jabatan / instansi</Th><Th>Kompetensi</Th><Th>Pengalaman</Th>{admin && <Th />}</tr></thead>
                 <tbody>
                   {pakar.data.map((p) => (
-                    <tr key={p.id}><Td className="font-medium">{p.nama}</Td><Td>{p.jabatan}{p.instansi ? ` · ${p.instansi}` : ""}</Td><Td>{p.kompetensi}</Td><Td className="max-w-xs whitespace-normal text-xs">{p.pengalaman_relevan}</Td></tr>
+                    <tr key={p.id}><Td className="font-medium">{p.nama}</Td><Td>{p.jabatan}{p.instansi ? ` · ${p.instansi}` : ""}</Td><Td>{p.kompetensi}</Td><Td className="max-w-xs whitespace-normal text-xs">{p.pengalaman_relevan}</Td>{admin && <Td className="text-right"><Aksi><Ubah e="pakar" row={p} /><Hapus e="pakar" row={p} tanya={`Hapus pakar ${p.nama}?`} /></Aksi></Td>}</tr>
                   ))}
                 </tbody>
               </Table>

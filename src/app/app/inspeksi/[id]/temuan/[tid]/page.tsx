@@ -1,3 +1,4 @@
+import { Aksi, Ubah } from "@/components/crud";
 import { Modal } from "@/components/modal";
 import { notFound } from "next/navigation";
 import { AlertTriangle, Calculator, Camera, ClipboardPen, Pencil, Plus, Trash2, Wand2 } from "lucide-react";
@@ -117,10 +118,12 @@ export default async function DetailTemuan({ params }: { params: Promise<{ id: s
                       <Td>{label(u.nama_dimensi)}</Td><Td className="tabular text-right">{angka(u.nilai_asli, 4)}</Td><Td className="tabular text-right font-semibold">{angka(u.nilai_rusak, 4)}</Td>
                       <Td>{u.satuan}</Td><Td className="text-xs">{u.metode_ukur ?? "—"}</Td>
                       <Td>
+                        <Aksi><Ubah e="pengukuran" row={u} />
                         <ActionForm action={hapusPengukuran} hideMessage>
                           <input type="hidden" name="id" value={u.id} /><input type="hidden" name="id_inspeksi" value={id} />
                           <Submit size="sm" variant="ghost" confirm="Hapus pengukuran?"><Trash2 className="size-3.5" /></Submit>
                         </ActionForm>
+                        </Aksi>
                       </Td>
                     </tr>
                   ))}
@@ -324,7 +327,7 @@ export default async function DetailTemuan({ params }: { params: Promise<{ id: s
                           <img src={urls[i].signedUrl} alt={f.keterangan ?? "Foto temuan"} className="aspect-square w-full object-cover" />
                         </a>
                       )}
-                      <figcaption className="p-1.5 text-[11px] leading-tight text-beton-600">{label(f.jenis_foto)}{f.keterangan ? ` · ${f.keterangan}` : ""}</figcaption>
+                      <figcaption className="flex items-center justify-between gap-1 p-1.5 text-[11px] leading-tight text-beton-600"><span>{label(f.jenis_foto)}{f.keterangan ? ` · ${f.keterangan}` : ""}</span><Ubah e="foto" row={f} /></figcaption>
                       <ActionForm action={hapusFoto} hideMessage className="absolute right-1 top-1 opacity-0 transition group-hover:opacity-100">
                         <input type="hidden" name="id" value={f.id} /><input type="hidden" name="id_inspeksi" value={id} />
                         <Submit size="sm" variant="danger" confirm="Hapus foto?"><Trash2 className="size-3" /></Submit>

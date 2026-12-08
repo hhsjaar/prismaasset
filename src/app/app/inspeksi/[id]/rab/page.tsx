@@ -1,3 +1,4 @@
+import { Hapus } from "@/components/crud";
 import { Modal } from "@/components/modal";
 import Link from "next/link";
 import { Calculator, FileSpreadsheet } from "lucide-react";
@@ -45,7 +46,7 @@ export default async function DaftarRAB({ params }: { params: Promise<{ id: stri
         />
         {rab?.length ? (
           <Table>
-            <thead><tr><Th>Nomor</Th><Th>Status</Th><Th className="text-right">Total</Th><Th className="text-right">Rasio HSBGN</Th><Th className="text-right">Belum lengkap</Th><Th>Dibuat</Th></tr></thead>
+            <thead><tr><Th>Nomor</Th><Th>Status</Th><Th className="text-right">Total</Th><Th className="text-right">Rasio HSBGN</Th><Th className="text-right">Belum lengkap</Th><Th>Dibuat</Th><Th /></tr></thead>
             <tbody>
               {rab.map((r) => (
                 <tr key={r.id} className="hover:bg-beton-50">
@@ -55,6 +56,7 @@ export default async function DaftarRAB({ params }: { params: Promise<{ id: stri
                   <Td className="tabular text-right">{persen(r.rasio_biaya, 3)}</Td>
                   <Td className="tabular text-right">{r.item_belum_lengkap > 0 ? <Badge tone="merah">{r.item_belum_lengkap}</Badge> : "0"}</Td>
                   <Td className="text-xs">{waktu(r.dibuat)}<br />{(r.pembuat as unknown as { nama: string } | null)?.nama}</Td>
+                  <Td className="text-right">{r.status !== "final" && <Hapus e="rab" row={r} tanya={`Hapus ${r.nomor_rab}?`} />}</Td>
                 </tr>
               ))}
             </tbody>

@@ -45,7 +45,7 @@ export default async function Dasbor({ searchParams }: { searchParams: Promise<{
             <h1 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">Selamat datang, {profil.nama.split(" ")[0] || "Pengguna"}</h1>
             <p className="mt-2 max-w-xl text-sm text-biru-200">Ringkasan kondisi gedung, temuan kerusakan, dan rencana biaya perawatan pada lingkup akses Anda.</p>
           </div>
-          {profil.peran !== "teknisi" && <ModalInspeksiBaru s={supabase} />}
+          {profil.peran === "user" && <ModalInspeksiBaru s={supabase} />}
         </div>
       </section>
       {sp.akses === "ditolak" && <div className="mb-5"><Alert tone="merah" title="Akses ditolak">Halaman tersebut tidak tersedia untuk peran Anda.</Alert></div>}
@@ -91,7 +91,7 @@ export default async function Dasbor({ searchParams }: { searchParams: Promise<{
             </tbody>
           </Table>
         ) : (
-          <Empty icon={<ClipboardList />} title="Belum ada inspeksi" desc={profil.peran === "teknisi" ? "Anda belum ditugaskan pada inspeksi mana pun." : "Mulai inspeksi pertama pada gedung yang ditugaskan."} />
+          <Empty icon={<ClipboardList />} title="Belum ada inspeksi" desc={profil.peran === "teknisi" ? "Anda belum ditugaskan pada inspeksi mana pun." : profil.peran === "admin" ? "Inspeksi dibuat oleh Operator pada gedung yang ditugaskan." : "Mulai inspeksi pertama pada gedung yang ditugaskan."} />
         )}
       </Card>
       <p className="mt-6 flex items-start gap-2 text-xs text-beton-500">
