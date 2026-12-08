@@ -1,3 +1,4 @@
+import { Dasar } from "@/components/dasar";
 import { Aksi, Ubah } from "@/components/crud";
 import { Modal } from "@/components/modal";
 import { notFound } from "next/navigation";
@@ -19,7 +20,7 @@ export default async function DetailTemuan({ params }: { params: Promise<{ id: s
   if (!t || String(t.id_inspeksi) !== id) notFound();
   const teknisi = profil.peran === "teknisi";
   const bolehSahkan = profil.peran === "admin" || profil.boleh_sahkan_rab;
-  const [ukur, foto, jenis, tingkat, matriks, rencana, insp, items] = await Promise.all([
+  const [ukur, foto, jenis, tingkat, matriks, rencana, insp, items, metode] = await Promise.all([
     supabase.from("pengukuran_temuan").select("*").eq("id_temuan", tid).order("id"),
     supabase.from("foto_temuan").select("*").eq("id_temuan", tid).order("id"),
     supabase.from("jenis_kerusakan").select("id,nama_jenis").eq("id_komponen", t.id_komponen).order("kode"),
@@ -28,6 +29,7 @@ export default async function DetailTemuan({ params }: { params: Promise<{ id: s
     supabase.from("rencana_penanganan").select("*, metode(nama_metode,status_validasi), pengesah:pengguna!rencana_penanganan_id_pengesah_fkey(nama)").eq("id_temuan", tid).order("versi", { ascending: false }),
     supabase.from("inspeksi").select("id_periode").eq("id", id).single(),
     supabase.from("item_pekerjaan").select("id,kode,uraian,satuan").order("kode"),
+    supabase.from("metode").select("kode_metode,nama_metode").order("kode_metode"),
   ]);
   const urls = foto.data?.length
     ? (await supabase.storage.from("prisma").createSignedUrls(foto.data.map((f) => f.path_file), 3600)).data ?? []
@@ -101,7 +103,7 @@ export default async function DetailTemuan({ params }: { params: Promise<{ id: s
                   <ActionForm action={tambahPengukuran} className="grid gap-3 sm:grid-cols-2">
                     <input type="hidden" name="id_temuan" value={t.id} /><input type="hidden" name="id_inspeksi" value={id} />
                     <Field label="Dimensi"><Select name="nama_dimensi">{Object.keys(satuanDasar).map((d) => <option key={d} value={d}>{label(d)}</option>)}</Select></Field>
-                    <Field label="Satuan" required><Input name="satuan" defaultValue="m2" required /></Field>
+                    <Field label="Metode ukur"><Select name="metode_ukur"><option>Meteran</option><option>Laser distance meter</option><option>Hitung unit</option><option>Gambar as-built</option></Select></Field>
                     <Field label="Total"><Input name="nilai_asli" type="number" step="0.0001" min={0} /></Field>
                     <Field label="Rusak" required><Input name="nilai_rusak" type="number" step="0.0001" min={0} required /></Field>
                     <div className="sm:col-span-2"><Submit className="w-full">Tambah</Submit></div>
@@ -191,7 +193,14 @@ export default async function DetailTemuan({ params }: { params: Promise<{ id: s
               <div className="border-t border-beton-100 px-5 py-3">
                 <Modal size="lg" btnSize="sm" variant="aksen" trigger={<><Wand2 className="size-3.5" /> {rencanaAktif ? "Buat versi rencana baru" : "Susun rencana penanganan"}</>} title="Pilih metode penanganan">
                 <div className="space-y-3">
-                  {rekom.length === 0 && <Alert tone="aksen">Matriks belum memiliki rekomendasi untuk kombinasi jenis × tingkat ini. Pilih metode secara manual dari Data Acuan.</Alert>}
+                  {rekom.length === 0 && (
+                    <ActionForm action={buatRencana} className="space-y-3">
+                      <Alert tone="aksen">Matriks belum punya rekomendasi untuk jenis × tingkat ini. Pilih metode dari daftar.</Alert>
+                      <input type="hidden" name="id_temuan" value={t.id} /><input type="hidden" name="id_inspeksi" value={id} />
+                      <Field label="Metode"><Select name="kode_metode" required>{metode.data?.map((m) => <option key={m.kode_metode} value={m.kode_metode}>{m.kode_metode} · {m.nama_metode}</option>)}</Select></Field>
+                      <Submit variant="aksen" className="w-full">Gunakan metode</Submit>
+                    </ActionForm>
+                  )}
                   {rekom.map((m) => (
                     <ActionForm key={m.metode.kode_metode} action={buatRencana} className="rounded-2xl border border-beton-200 p-4 transition hover:border-zaitun-300">
                       <input type="hidden" name="id_temuan" value={t.id} /><input type="hidden" name="id_inspeksi" value={id} />
@@ -244,6 +253,7 @@ export default async function DetailTemuan({ params }: { params: Promise<{ id: s
                   </ActionForm>
                 )}
               />
+              <div className="px-5 pt-3"><Dasar k="qto" /></div>
               {qto?.length ? (
                 <div className="divide-y divide-beton-100">
                   {qto.map((q) => {
@@ -264,10 +274,15 @@ export default async function DetailTemuan({ params }: { params: Promise<{ id: s
                             <Modal btnSize="sm" variant="outline" trigger={<><Pencil className="size-3.5" /> Ubah volume</>} title={q.uraian} desc={`${q.kode_item} · Q = D × f`}>
                               <ActionForm action={simpanQTO} className="grid gap-3 sm:grid-cols-3">
                                 <input type="hidden" name="id" value={q.id} /><input type="hidden" name="id_inspeksi" value={id} />
-                                <Field label="Dimensi D"><Input name="dimensi_dasar" type="number" step="0.0001" min={0} defaultValue={q.dimensi_dasar} /></Field>
+                                <Field label="Ambil dimensi dari pengukuran" className="sm:col-span-full">
+                                  <Select name="id_pengukuran" defaultValue={q.id_pengukuran ?? ""}>
+                                    <option value="">Isi sendiri</option>
+                                    {ukur.data?.map((u) => <option key={u.id} value={u.id}>{label(u.nama_dimensi)} rusak: {angka(u.nilai_rusak, 4)} {u.satuan}</option>)}
+                                  </Select>
+                                </Field>
+                                <Field label="Dimensi (bila isi sendiri)"><Input name="dimensi_dasar" type="number" inputMode="decimal" step="0.0001" min={0} defaultValue={q.dimensi_dasar} /></Field>
+                                <Field label="Dasar angka"><Select name="keterangan"><option>Hasil ukur lapangan</option><option>Gambar as-built</option><option>Hitung unit</option><option>Perkiraan teknisi</option></Select></Field>
                                 <Field label="Faktor f"><Input name="faktor" type="number" step="0.0001" min={0.0001} defaultValue={q.faktor} /></Field>
-                                <Field label="Sumber"><Select name="sumber_volume" defaultValue={q.sumber_volume}><option value="pengukuran">Pengukuran</option><option value="manual">Manual</option></Select></Field>
-                                <Field label="Keterangan" className="sm:col-span-3"><Input name="keterangan" defaultValue={q.keterangan ?? ""} /></Field>
                                 <div className="sm:col-span-3"><Submit className="w-full">Simpan</Submit></div>
                               </ActionForm>
                             </Modal>
@@ -293,9 +308,15 @@ export default async function DetailTemuan({ params }: { params: Promise<{ id: s
                     <ActionForm action={tambahQTO} className="grid gap-3 sm:grid-cols-2">
                       <input type="hidden" name="id_rencana" value={rencanaAktif.id} /><input type="hidden" name="id_inspeksi" value={id} />
                       <Field label="Item pekerjaan" className="sm:col-span-2"><Select name="id_item">{items.data?.map((it) => <option key={it.id} value={it.id}>{it.kode} · {it.uraian} ({it.satuan})</option>)}</Select></Field>
-                      <Field label="Dimensi D"><Input name="dimensi_dasar" type="number" step="0.0001" min={0} required /></Field>
+                      <Field label="Ambil dimensi dari pengukuran" className="sm:col-span-full">
+                                  <Select name="id_pengukuran" defaultValue={ukur.data?.[0]?.id ?? ""}>
+                                    <option value="">Isi sendiri</option>
+                                    {ukur.data?.map((u) => <option key={u.id} value={u.id}>{label(u.nama_dimensi)} rusak: {angka(u.nilai_rusak, 4)} {u.satuan}</option>)}
+                                  </Select>
+                                </Field>
+                                <Field label="Dimensi (bila isi sendiri)"><Input name="dimensi_dasar" type="number" inputMode="decimal" step="0.0001" min={0} defaultValue="" /></Field>
+                                <Field label="Dasar angka"><Select name="keterangan"><option>Hasil ukur lapangan</option><option>Gambar as-built</option><option>Hitung unit</option><option>Perkiraan teknisi</option></Select></Field>
                       <Field label="Faktor f"><Input name="faktor" type="number" step="0.0001" min={0.0001} defaultValue={1} /></Field>
-                      <Field label="Keterangan" className="sm:col-span-2" required><Input name="keterangan" required placeholder="Dasar perhitungan volume" /></Field>
                       <div className="sm:col-span-2"><Submit className="w-full">Tambah</Submit></div>
                     </ActionForm>
                   </Modal>

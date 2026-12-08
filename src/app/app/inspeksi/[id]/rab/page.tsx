@@ -1,10 +1,11 @@
+import { Dasar } from "@/components/dasar";
 import { Hapus } from "@/components/crud";
 import { Modal } from "@/components/modal";
 import Link from "next/link";
 import { Calculator, FileSpreadsheet } from "lucide-react";
 import { wajib } from "@/lib/auth";
 import { ActionForm, Submit } from "@/components/form";
-import { Alert, Badge, Card, CardHeader, Empty, Field, Input, Table, Td, Th, toneStatus } from "@/components/ui";
+import { Alert, Badge, Card, CardHeader, Empty, Field, Select, Table, Td, Th, toneStatus } from "@/components/ui";
 import { label, persen, rupiah, waktu } from "@/lib/format";
 import { susunRAB } from "./actions";
 
@@ -36,10 +37,11 @@ export default async function DaftarRAB({ params }: { params: Promise<{ id: stri
                 {tanpaQto > 0 && <Alert tone="aksen">Temuan tanpa QTO tidak akan masuk RAB.</Alert>}
                 <ActionForm action={susunRAB} className="space-y-3">
                   <input type="hidden" name="id_inspeksi" value={id} />
-                  <Field label="Catatan versi"><Input name="catatan_revisi" placeholder="opsional" /></Field>
+                  <Field label="Catatan versi"><Select name="catatan_revisi"><option value="">— tanpa catatan —</option><option>Penyusunan awal</option><option>Revisi volume</option><option>Revisi metode</option><option>Pembaruan harga</option></Select></Field>
                   <Submit variant="aksen" className="w-full"><Calculator className="size-4" /> Susun RAB</Submit>
                 </ActionForm>
-                <p className="text-xs text-beton-500">HSP = (Σ koef × HSD) × (1 + BU%). PPN = subtotal × DPP × tarif. Item dengan harga dasar belum tersedia ditandai “belum lengkap” tanpa harga fiktif.</p>
+                <Dasar k="rab" />
+                <p className="text-xs text-beton-500">Item dengan harga dasar belum tersedia ditandai “belum lengkap” tanpa harga fiktif.</p>
               </div>
             </Modal>
           }

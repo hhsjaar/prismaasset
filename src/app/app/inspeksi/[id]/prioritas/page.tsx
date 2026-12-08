@@ -1,3 +1,4 @@
+import { Dasar } from "@/components/dasar";
 import { Modal } from "@/components/modal";
 import Link from "next/link";
 import { Lock, Plus, Scale, Trophy } from "lucide-react";
@@ -7,7 +8,7 @@ import { PairwiseForm } from "@/components/pairwise";
 import { ActionForm, Submit } from "@/components/form";
 import { Alert, Badge, Card, CardHeader, Empty, Field, Select, Table, Td, Th, btn, cx, toneStatus, toneTingkat } from "@/components/ui";
 import { label, persen, tanggal } from "@/lib/format";
-import { aturAlternatif, buatSesi, finalkanSesi, hapusSesi, hitungSimpanSesi, simpanPerbandinganTemuan } from "./actions";
+import { aturAlternatif, buatSesi, finalkanSesi, hapusSesi, hitungSimpanSesi, isiOtomatis, simpanPerbandinganTemuan } from "./actions";
 
 export default async function Prioritas({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ sesi?: string; k?: string; pakar?: string }> }) {
   const { id } = await params;
@@ -38,6 +39,7 @@ export default async function Prioritas({ params, searchParams }: { params: Prom
           title="Sesi penilaian prioritas"
           desc="Alternatif = temuan dalam cakupan pada inspeksi ini. 0 temuan → tidak ada sesi; 1 temuan → langsung prioritas 1; ≥ 2 temuan → perbandingan berpasangan per kriteria."
         />
+        <div className="px-5 pt-4"><Dasar k="ahp" /></div>
         <div className="flex flex-wrap items-end gap-3 p-5">
           {(sesiList ?? []).map((s) => (
             <Link key={s.id} href={`?sesi=${s.id}`} className={cx("rounded-lg border px-3 py-2 text-sm", s.id === sesiId ? "border-zaitun-500 bg-zaitun-50" : "border-beton-200 hover:bg-beton-50")}>
@@ -147,6 +149,10 @@ export default async function Prioritas({ params, searchParams }: { params: Prom
               desc="Skor global Sᵢ = Σ Wⱼ · wᵢⱼ"
               action={!final && (
                 <div className="flex flex-wrap gap-2">
+                  <ActionForm action={isiOtomatis}>
+                    <input type="hidden" name="id_sesi" value={sesiId} /><input type="hidden" name="id_inspeksi" value={id} />
+                    <Submit size="sm" variant="outline">Isi otomatis</Submit>
+                  </ActionForm>
                   <ActionForm action={hitungSimpanSesi}>
                     <input type="hidden" name="id_sesi" value={sesiId} /><input type="hidden" name="id_inspeksi" value={id} />
                     <Submit size="sm" variant="aksen" >Hitung & simpan</Submit>

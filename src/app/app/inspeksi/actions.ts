@@ -160,7 +160,7 @@ export async function tambahPengukuran(_: ActionState, fd: FormData): Promise<Ac
         nama_dimensi: str(fd.get("nama_dimensi")),
         nilai_asli: num(fd.get("nilai_asli")),
         nilai_rusak: num(fd.get("nilai_rusak")),
-        satuan: str(fd.get("satuan")),
+        satuan: str(fd.get("satuan")) ?? ({ luas: "m2", panjang: "m", jumlah: "bh", volume: "m3" } as Record<string, string>)[String(fd.get("nama_dimensi"))] ?? "m2",
         metode_ukur: str(fd.get("metode_ukur")),
         keterangan: str(fd.get("keterangan")),
       }),
@@ -197,23 +197,32 @@ export async function hapusFoto(_: ActionState, fd: FormData): Promise<ActionSta
 export async function buatRencana(_: ActionState, fd: FormData): Promise<ActionState> {
   const s = await createClient();
   const id_temuan = Number(fd.get("id_temuan"));
-  const { data: ada } = await s.from("rencana_penanganan").select("versi").eq("id_temuan", id_temuan).order("versi", { ascending: false }).limit(1);
-  return jalankan(
-    () =>
-      s.from("rencana_penanganan").insert({
-        id_temuan,
-        versi: (ada?.[0]?.versi ?? 0) + 1,
-        kode_metode: str(fd.get("kode_metode")),
-        analisis_kerusakan: str(fd.get("analisis_kerusakan")),
-        langkah_perbaikan: str(fd.get("langkah_perbaikan")),
-        estimasi_waktu: str(fd.get("estimasi_waktu")),
-        jumlah_teknisi: num(fd.get("jumlah_teknisi")),
-        kompetensi: str(fd.get("kompetensi")),
-        id_teknisi: str(fd.get("id_teknisi")),
-      }),
-    P(fd.get("id_inspeksi")),
-    "Rencana penanganan disimpan.",
-  );
+  const kode = str(fd.get("kode_metode"));
+  const [{ data: ada }, { data: m }] = await Promise.all([
+    s.from("rencana_penanganan").select("versi").eq("id_temuan", id_temuan).order("versi", { ascending: false }).limit(1),
+    s.from("metode").select("nama_metode,langkah_kerja,estimasi_waktu,kompetensi").eq("kode_metode", kode ?? "").maybeSingle(),
+  ]);
+  const { data: rp, error } = await s
+    .from("rencana_penanganan")
+    .insert({
+      id_temuan,
+      versi: (ada?.[0]?.versi ?? 0) + 1,
+      kode_metode: kode,
+      analisis_kerusakan: str(fd.get("analisis_kerusakan")),
+      langkah_perbaikan: str(fd.get("langkah_perbaikan")) ?? m?.langkah_kerja ?? null,
+      estimasi_waktu: str(fd.get("estimasi_waktu")) ?? m?.estimasi_waktu ?? null,
+      jumlah_teknisi: num(fd.get("jumlah_teknisi")),
+      kompetensi: str(fd.get("kompetensi")) ?? m?.kompetensi ?? null,
+      id_teknisi: str(fd.get("id_teknisi")),
+    })
+    .select("id")
+    .single();
+  if (error) return { error: pesanDb(error) };
+  const qto = new FormData();
+  qto.set("id_rencana", String(rp.id));
+  qto.set("id_inspeksi", String(fd.get("id_inspeksi")));
+  const r = await susunQTO({}, qto);
+  return jalankan(async () => ({ error: null }), P(fd.get("id_inspeksi")), `Rencana disimpan. ${r?.message ?? r?.error ?? ""}`);
 }
 
 export async function ubahRencana(_: ActionState, fd: FormData): Promise<ActionState> {
@@ -266,17 +275,25 @@ export async function susunQTO(_: ActionState, fd: FormData): Promise<ActionStat
   return jalankan(() => s.from("qto_item").insert(rows), P(fd.get("id_inspeksi")), `${rows.length} baris QTO disusun. Lengkapi dimensi yang bertanda manual.`);
 }
 
+/** Dimensi dari pengukuran yang dipilih; bila tidak dipilih, dari angka yang diisi. */
+async function dimensiQTO(s: Awaited<ReturnType<typeof createClient>>, fd: FormData) {
+  const idUkur = num(fd.get("id_pengukuran"));
+  const ket = str(fd.get("keterangan"));
+  if (idUkur) {
+    const { data: u } = await s.from("pengukuran_temuan").select("nama_dimensi,nilai_rusak,satuan").eq("id", idUkur).single();
+    if (u) return { id_pengukuran: idUkur, sumber_volume: "pengukuran", dimensi_dasar: Number(u.nilai_rusak), keterangan: `Dari pengukuran ${u.nama_dimensi} rusak ${u.nilai_rusak} ${u.satuan}` };
+  }
+  return { id_pengukuran: null, sumber_volume: "manual", dimensi_dasar: num(fd.get("dimensi_dasar")), keterangan: ket ?? "Hasil ukur lapangan" };
+}
+
 export async function simpanQTO(_: ActionState, fd: FormData): Promise<ActionState> {
   const s = await createClient();
-  const dimensi = num(fd.get("dimensi_dasar"));
+  const d = await dimensiQTO(s, fd);
   const faktor = num(fd.get("faktor"));
-  if (dimensi === null || dimensi < 0) return { error: "Dimensi dasar harus ≥ 0." };
+  if (d.dimensi_dasar === null || d.dimensi_dasar < 0) return { error: "Pilih pengukuran atau isi dimensi ≥ 0." };
   if (!faktor || faktor <= 0) return { error: "Faktor harus > 0." };
-  const sumber = str(fd.get("sumber_volume")) ?? "manual";
-  const ket = str(fd.get("keterangan"));
-  if (sumber === "manual" && !ket) return { error: "Volume manual wajib disertai keterangan/dasar perhitungan." };
   return jalankan(
-    () => s.from("qto_item").update({ dimensi_dasar: dimensi, faktor, keterangan: ket, sumber_volume: sumber, status_validasi: str(fd.get("status_validasi")) ?? "draft" }).eq("id", Number(fd.get("id"))),
+    () => s.from("qto_item").update({ ...d, faktor, formula_volume: null, status_validasi: str(fd.get("status_validasi")) ?? "draft" }).eq("id", Number(fd.get("id"))),
     P(fd.get("id_inspeksi")),
   );
 }
@@ -284,18 +301,11 @@ export async function simpanQTO(_: ActionState, fd: FormData): Promise<ActionSta
 export async function tambahQTO(_: ActionState, fd: FormData): Promise<ActionState> {
   const s = await createClient();
   const id_item = num(fd.get("id_item"));
+  const d = await dimensiQTO(s, fd);
+  if (d.dimensi_dasar === null) return { error: "Pilih pengukuran atau isi dimensi." };
   const { data: it } = await s.from("item_pekerjaan").select("satuan").eq("id", id_item!).single();
   return jalankan(
-    () =>
-      s.from("qto_item").insert({
-        id_rencana: num(fd.get("id_rencana")),
-        id_item,
-        sumber_volume: "manual",
-        dimensi_dasar: num(fd.get("dimensi_dasar")) ?? 0,
-        faktor: num(fd.get("faktor")) ?? 1,
-        satuan: it?.satuan ?? "ls",
-        keterangan: str(fd.get("keterangan")) ?? "Item tambahan (input manual)",
-      }),
+    () => s.from("qto_item").insert({ ...d, id_rencana: num(fd.get("id_rencana")), id_item, faktor: num(fd.get("faktor")) ?? 1, satuan: it?.satuan ?? "ls" }),
     P(fd.get("id_inspeksi")),
     "Item QTO ditambahkan.",
   );

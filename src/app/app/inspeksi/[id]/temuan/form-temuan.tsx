@@ -1,4 +1,5 @@
 "use client";
+import { Dasar } from "@/components/dasar";
 import { useMemo, useState } from "react";
 import { ActionForm, Submit } from "@/components/form";
 import { Alert, Badge, Field, Input, Select, Textarea, toneTingkat } from "@/components/ui";
@@ -11,6 +12,8 @@ type Tingkat = { id: number; kode: string; nama: string; batas_bawah: number | n
 type Komp = { id: number; satuan_ukur: string; dasar_ukur: string };
 
 const SATUAN: Record<string, string> = { luas: "m2", panjang: "m", jumlah: "bh", volume: "m3" };
+const METODE_UKUR = ["Meteran", "Laser distance meter", "Hitung unit", "Gambar as-built"];
+const PENYEBAB = ["Umur bangunan / penyusutan", "Pengaruh cuaca dan air", "Intensitas pemakaian", "Kelalaian manusia", "Mutu pelaksanaan konstruksi", "Bencana alam", "Belum diketahui"];
 
 export function FormTemuan({ idInspeksi, hasil, jenis, tingkat, komponen, hasilAwal }: { idInspeksi: number; hasil: Hasil[]; jenis: Jenis[]; tingkat: Tingkat[]; komponen: Komp[]; hasilAwal?: number }) {
   const [idHasil, setIdHasil] = useState<number>(hasilAwal ?? hasil[0]?.id ?? 0);
@@ -45,12 +48,18 @@ export function FormTemuan({ idInspeksi, hasil, jenis, tingkat, komponen, hasilA
       <fieldset className="rounded-lg border border-beton-200 p-3">
         <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-beton-600">Pengukuran ({dasar})</legend>
         <input type="hidden" name="nama_dimensi" value={dasar} />
-        <div className="grid grid-cols-3 gap-3">
-          <Field label="Total komponen"><Input name="nilai_asli" type="number" step="0.0001" min={0} value={asli} onChange={(e) => setAsli(e.target.value)} /></Field>
-          <Field label="Rusak"><Input name="nilai_rusak" type="number" step="0.0001" min={0} value={rusak} onChange={(e) => setRusak(e.target.value)} /></Field>
-          <Field label="Satuan"><Input name="satuan" defaultValue={SATUAN[dasar] ?? "m2"} key={dasar} /></Field>
+        <input type="hidden" name="satuan" value={SATUAN[dasar] ?? "m2"} />
+        <div className="grid grid-cols-2 gap-3">
+          <Field label={`Total komponen (${SATUAN[dasar] ?? "m2"})`}><Input name="nilai_asli" type="number" inputMode="decimal" step="0.0001" min={0} value={asli} onChange={(e) => setAsli(e.target.value)} /></Field>
+          <Field label={`Rusak (${SATUAN[dasar] ?? "m2"})`}><Input name="nilai_rusak" type="number" inputMode="decimal" step="0.0001" min={0} value={rusak} onChange={(e) => setRusak(e.target.value)} /></Field>
         </div>
-        <Field label="Metode ukur" className="mt-3"><Input name="metode_ukur" placeholder="Meteran / laser distance meter / hitung unit" /></Field>
+        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
+          <span className="text-beton-600">Pilih cepat bagian rusak:</span>
+          {[10, 25, 50, 75, 100].map((p) => (
+            <button key={p} type="button" disabled={!(Number(asli) > 0)} onClick={() => setRusak(String(Math.round(Number(asli) * p * 100) / 10000))} className="rounded-full border border-beton-300 px-2.5 py-1 font-semibold hover:bg-beton-100 disabled:opacity-40">{p}%</button>
+          ))}
+        </div>
+        <Field label="Metode ukur" className="mt-3"><Select name="metode_ukur">{METODE_UKUR.map((m) => <option key={m}>{m}</option>)}</Select></Field>
         <p className="mt-2 text-sm">
           Persentase kerusakan: <b className="tabular">{persen === null ? "—" : `${persen.toFixed(2)}%`}</b>
           {saran && <> · saran tingkat <Badge tone={toneTingkat(saran)}>{tingkat.find((t) => t.kode === saran)?.nama}</Badge></>}
@@ -62,15 +71,25 @@ export function FormTemuan({ idInspeksi, hasil, jenis, tingkat, komponen, hasilA
           {tingkat.filter((t) => t.kode !== "TR").map((t) => <option key={t.id} value={t.id}>{t.nama}</option>)}
         </Select>
       </Field>
-      <Field label="Keterangan kondisi"><Textarea name="keterangan" rows={2} /></Field>
-      <Field label="Dugaan penyebab"><Input name="dugaan_penyebab" placeholder={j?.dugaan_penyebab ?? ""} /></Field>
-      <Field label="Catatan teknisi"><Textarea name="catatan_teknisi" rows={2} /></Field>
+      <Field label="Dugaan penyebab">
+        <Select name="dugaan_penyebab" key={j?.id} defaultValue={j?.dugaan_penyebab ?? "Belum diketahui"}>
+          {[...new Set([...(j?.dugaan_penyebab ? [j.dugaan_penyebab] : []), ...PENYEBAB])].map((p) => <option key={p}>{p}</option>)}
+        </Select>
+      </Field>
+      <details>
+        <summary className="cursor-pointer text-sm font-semibold text-beton-600">Catatan tambahan (opsional)</summary>
+        <div className="mt-2 space-y-3">
+          <Field label="Keterangan kondisi"><Textarea name="keterangan" rows={2} /></Field>
+          <Field label="Catatan teknisi"><Textarea name="catatan_teknisi" rows={2} /></Field>
+        </div>
+      </details>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="indikasi_struktural" defaultChecked={j?.potensi_struktural} key={j?.id} className="size-4 accent-aksen-600" /> Indikasi struktural</label>
-        <Select name="status_cakupan" defaultValue="dalam_cakupan">
+        <Select name="status_cakupan" key={`c${j?.id}`} defaultValue={j?.potensi_struktural ? "kajian_lanjutan" : "dalam_cakupan"}>
           <option value="dalam_cakupan">Dalam cakupan</option><option value="luar_cakupan">Luar cakupan</option><option value="kajian_lanjutan">Kajian lanjutan</option>
         </Select>
       </div>
+      <Dasar k="tingkat" />
       <Submit className="w-full" variant="aksen">Simpan temuan</Submit>
     </ActionForm>
   );

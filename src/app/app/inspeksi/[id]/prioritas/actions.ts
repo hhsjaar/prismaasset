@@ -1,4 +1,5 @@
 "use server";
+import { PENILAI_SISTEM, pasanganOtomatis, skorTemuan, type DataTemuan } from "@/lib/ahp-aturan";
 import { createClient } from "@/lib/supabase/server";
 import { jalankan, pesanDb } from "@/lib/aksi";
 import { hitungSesi } from "@/lib/ahp-server";
@@ -17,7 +18,44 @@ export async function buatSesi(_: ActionState, fd: FormData): Promise<ActionStat
   if (error) return { error: pesanDb(error) };
   const { error: e2 } = await s.from("ahp_sesi_alternatif").insert(t.map((x, k) => ({ id_sesi: sesi.id, id_temuan: x.id, urutan_alternatif: k + 1 })));
   if (e2) return { error: pesanDb(e2) };
-  return jalankan(async () => ({ error: null }), P(String(id_inspeksi)), `Sesi dibuat dengan ${t.length} alternatif temuan.`);
+  const fd2 = new FormData();
+  fd2.set("id_sesi", String(sesi.id));
+  fd2.set("id_inspeksi", String(id_inspeksi));
+  const otomatis = await isiOtomatis({}, fd2);
+  return jalankan(
+    async () => ({ error: null }),
+    P(String(id_inspeksi)),
+    otomatis?.ok ? `Sesi dibuat dan ${t.length} temuan langsung diperingkat otomatis.` : `Sesi dibuat dengan ${t.length} temuan. ${otomatis?.error ?? ""}`,
+  );
+}
+
+/** Isi perbandingan temuan dari data kerusakan (aturan di lib/ahp-aturan), lalu hitung peringkat. */
+export async function isiOtomatis(_: ActionState, fd: FormData): Promise<ActionState> {
+  const s = await createClient();
+  const id_sesi = Number(fd.get("id_sesi"));
+  const { data: penilai } = await s.from("pakar_validasi").select("id").eq("nama", PENILAI_SISTEM).limit(1).maybeSingle();
+  if (!penilai) return { error: "Penilai otomatis belum ada. Admin perlu membuka menu Model AHP sekali." };
+  const r = await hitungSesi(s, id_sesi);
+  if (r.sesi.status === "final") return { error: "Sesi sudah final." };
+  if (r.altIds.length > 1) {
+    const { data: temuan, error } = await s.from("v_temuan").select("id,id_area,kode_tingkat,kelompok_komponen,nama_jenis,persentase_kerusakan,indikasi_struktural").in("id", r.altIds);
+    if (error) return { error: pesanDb(error) };
+    const { data: area } = await s.from("area_bangunan").select("id,kategori_objek").in("id", temuan.map((x) => x.id_area));
+    const data = r.altIds.map((a): DataTemuan => {
+      const x = temuan.find((y) => y.id === a)!;
+      return { ...x, kategori_objek: area?.find((y) => y.id === x.id_area)?.kategori_objek ?? null };
+    });
+    const baris = r.kriteria.flatMap((k) => {
+      const skor = data.map((d) => skorTemuan(k.kode, d));
+      if (skor.some((v) => v === null)) return [];
+      return pasanganOtomatis(r.altIds, skor as number[]).map((p) => ({ id_sesi, id_pakar: penilai.id, id_kriteria: k.id, temuan_i: p.i, temuan_j: p.j, nilai_pembilang: p.pembilang, nilai_penyebut: p.penyebut }));
+    });
+    const del = await s.from("ahp_perbandingan_temuan").delete().eq("id_sesi", id_sesi).eq("id_pakar", penilai.id);
+    if (del.error) return { error: pesanDb(del.error) };
+    const ins = await s.from("ahp_perbandingan_temuan").insert(baris);
+    if (ins.error) return { error: pesanDb(ins.error) };
+  }
+  return hitungSimpanSesi({}, fd);
 }
 
 export async function aturAlternatif(_: ActionState, fd: FormData): Promise<ActionState> {

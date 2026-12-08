@@ -1,3 +1,4 @@
+import { isiAwalAhp } from "@/lib/ahp-awal";
 import { Aksi, Hapus, Tambah, Ubah } from "@/components/crud";
 import { Pencil, Plus, ShieldCheck } from "lucide-react";
 import { Modal } from "@/components/modal";
@@ -16,6 +17,7 @@ export default async function AHP({ searchParams }: { searchParams: Promise<{ ta
   const tab = (await searchParams).tab ?? "model";
   const { supabase, profil } = await wajib(["admin", "user"]);
   const admin = profil.peran === "admin";
+  if (admin) await isiAwalAhp(supabase);
   const [model, kriteria, pakar, validasi, bobot] = await Promise.all([
     supabase.from("ahp_model").select("*").order("dibuat", { ascending: false }),
     supabase.from("ahp_kriteria").select("*").order("urutan"),

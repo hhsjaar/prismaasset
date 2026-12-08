@@ -1,3 +1,4 @@
+import { PENILAI_SISTEM } from "@/lib/ahp-aturan";
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { agregasiGeometrik, bentukMatriks, hitungAHP, matriksLengkap, sintesis, type HasilAHP, type Pasangan } from "@/lib/ahp";
@@ -40,12 +41,16 @@ export async function hitungSesi(s: SupabaseClient, idSesi: number) {
     s.from("ahp_kriteria").select("id,kode,nama,urutan").order("urutan"),
     s.from("ahp_perbandingan_temuan").select("id_pakar,id_kriteria,temuan_i,temuan_j,nilai_pembilang,nilai_penyebut").eq("id_sesi", idSesi),
   ]);
+  const { data: sistem } = await s.from("pakar_validasi").select("id").eq("nama", PENILAI_SISTEM).limit(1).maybeSingle();
   const altIds = (alt ?? []).filter((a) => a.status_ikut_penilaian).map((a) => a.id_temuan as number);
   const krit = (kriteria ?? []).filter((k) => (bobotK ?? []).some((b) => b.id_kriteria === k.id));
   const W = krit.map((k) => Number((bobotK ?? []).find((b) => b.id_kriteria === k.id)!.bobot));
   const perKriteria = krit.map((k) => {
     const rows = (pt ?? []).filter((p) => p.id_kriteria === k.id).map((p) => ({ id_pakar: p.id_pakar, i: p.temuan_i, j: p.temuan_j, pembilang: p.nilai_pembilang, penyebut: p.nilai_penyebut }));
-    return { kriteria: k, ...perPakar(altIds, rows) };
+    const semua = perPakar(altIds, rows);
+    // penilaian pakar yang lengkap mengalahkan isian otomatis
+    const manusia = perPakar(altIds, rows.filter((x) => x.id_pakar !== sistem?.id));
+    return { kriteria: k, pakar: semua.pakar, agregat: manusia.agregat ?? semua.agregat };
   });
   const siap = altIds.length === 1 || (altIds.length > 1 && perKriteria.every((p) => p.agregat));
   const konsisten = perKriteria.every((p) => !p.agregat || p.agregat.hasil.konsisten);

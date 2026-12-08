@@ -1,6 +1,7 @@
 // Uji unit perhitungan AHP & RAB. Jalankan: node scripts/test/ahp.test.ts  (Node ≥ 22.6 / strip-types)
 import assert from "node:assert/strict";
 import { agregasiGeometrik, bentukMatriks, hitungAHP, sintesis } from "../../src/lib/ahp.ts";
+import { PERBANDINGAN_AWAL, pasanganOtomatis, skorTemuan } from "../../src/lib/ahp-aturan.ts";
 import { hitungHSP, hitungPajak, rasioBiaya, saranTingkat, median } from "../../src/lib/rab.ts";
 
 // 1) Matriks konsisten sempurna (w = 4:2:1) → CR = 0
@@ -60,3 +61,19 @@ assert.equal(saranTingkat(30.0005, [{ kode: "R", batas_bawah: 0.001, batas_atas:
 assert.equal(median([3, 1, 2]), 2);
 assert.equal(median([4, 1, 2, 3]), 2.5);
 console.log("✓ Semua uji AHP & RAB lulus", { crKlasik: rb.cr.toFixed(4), bobotKlasik: rb.bobot.map((x) => x.toFixed(4)) });
+
+// Aturan otomatis: bobot awal konsisten, dan semua kombinasi skor 1–5 (s.d. 6 temuan) tetap CR ≤ 0,10
+const idx = (k: string) => Number(k.slice(1)) - 1;
+const awal = hitungAHP(bentukMatriks(5, PERBANDINGAN_AWAL.map(([i, j, a, b]) => ({ i: idx(i), j: idx(j), pembilang: a, penyebut: b }))) as number[][]);
+assert.ok(awal.konsisten && awal.bobot[0] > awal.bobot[3] && awal.bobot[3] > awal.bobot[2], "model awal konsisten");
+let crMaks = 0;
+for (let n = 2; n <= 6; n++)
+  for (let x = 0; x < 5 ** n; x++) {
+    const skor = Array.from({ length: n }, (_, k) => (Math.floor(x / 5 ** k) % 5) + 1);
+    const h = hitungAHP(bentukMatriks(n, pasanganOtomatis(skor.map((_, k) => k), skor)) as number[][]);
+    crMaks = Math.max(crMaks, h.cr);
+  }
+assert.ok(crMaks <= 0.1, `CR otomatis maks ${crMaks}`);
+const dasar = { kelompok_komponen: "Lantai", nama_jenis: "Noda", persentase_kerusakan: 5, indikasi_struktural: false, kategori_objek: null };
+assert.ok(skorTemuan("K1", { ...dasar, kode_tingkat: "B" })! > skorTemuan("K1", { ...dasar, kode_tingkat: "R" })!, "berat lebih berisiko");
+console.log(`✓ Aturan AHP otomatis konsisten (CR maks ${crMaks.toFixed(4)})`);
