@@ -62,7 +62,14 @@ await as(A, `update pengguna set aktif=false where id='${X}'`);
 ok((await as(X, `select * from komponen`)).rows.length === 0, "Akun nonaktif tidak melihat data");
 await asx(U, `insert into gedung(kode_gedung,nama_gedung,luas_lantai_m2) values ('G3','x',10)`, "User tidak dapat menambah gedung (data induk)");
 await asx(U, `insert into inspeksi(id_gedung,id_pembuat) values (2,'${U}')`, "User tidak dapat membuat inspeksi pada gedung tanpa penugasan");
-await as(U, `insert into inspeksi(id_gedung,id_pembuat,id_teknisi,id_periode) values (1,'${U}','${T}',1)`);
+// aplikasi memakai insert ... returning, sehingga kebijakan SELECT harus meloloskan baris yang baru dibuat
+await as(A, `insert into inspeksi(id_gedung,id_pembuat) values (2,'${A}') returning id`);
+ok(true, "Admin dapat membuat inspeksi dan menerima id-nya");
+await as(A, `delete from inspeksi where id_pembuat='${A}'`);
+await as(U, `insert into inspeksi(id_gedung,id_pembuat,id_teknisi,id_periode) values (1,'${U}','${T}',1) returning id`);
+ok(true, "User dapat membuat inspeksi dan menerima id-nya");
+ok((await as(T, `select * from inspeksi`)).rows.length === 1, "Teknisi melihat inspeksi yang ditugaskan");
+ok((await as(X, `select * from inspeksi`)).rows.length === 0, "Akun lain tidak melihat inspeksi");
 const I = (await q(`select id, kode from inspeksi`))[0].id; console.log('inspeksi', I);
 await as(T, `insert into hasil_pemeriksaan(id_inspeksi,id_area,id_komponen,status_pemeriksaan) values (${I},1,(select id from komponen where kode='DDL-PLS'),'rusak'),(${I},1,(select id from komponen where kode='LNT-KRM'),'rusak'),(${I},1,(select id from komponen where kode='PLF-PNL'),'tidak_rusak')`);
 await asx(T, `insert into temuan(id_hasil,id_jenis,id_tingkat) values (3,(select id from jenis_kerusakan where kode='PLF-PNL-02'),(select id from tingkat_kerusakan where kode='R'))`, "Temuan ditolak pada hasil 'tidak_rusak'");
