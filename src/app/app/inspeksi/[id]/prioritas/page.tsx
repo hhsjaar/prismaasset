@@ -1,5 +1,6 @@
+import { Modal } from "@/components/modal";
 import Link from "next/link";
-import { Lock, Scale, Trophy } from "lucide-react";
+import { Lock, Plus, Scale, Trophy } from "lucide-react";
 import { wajib } from "@/lib/auth";
 import { hitungSesi } from "@/lib/ahp-server";
 import { PairwiseForm } from "@/components/pairwise";
@@ -46,11 +47,13 @@ export default async function Prioritas({ params, searchParams }: { params: Prom
           ))}
           {model?.length ? (
             dalam > 0 ? (
-              <ActionForm action={buatSesi} className="flex flex-wrap items-end gap-2">
-                <input type="hidden" name="id_inspeksi" value={id} />
-                <Field label="Model tervalidasi"><Select name="id_model">{model.map((m) => <option key={m.id} value={m.id}>{m.nama_model} v{m.versi}</option>)}</Select></Field>
-                <Submit variant="aksen">Buat sesi baru</Submit>
-              </ActionForm>
+              <Modal size="sm" variant="aksen" trigger={<><Plus className="size-4" /> Buat sesi baru</>} title="Sesi penilaian baru">
+                <ActionForm action={buatSesi} className="space-y-3">
+                  <input type="hidden" name="id_inspeksi" value={id} />
+                  <Field label="Model tervalidasi"><Select name="id_model">{model.map((m) => <option key={m.id} value={m.id}>{m.nama_model} v{m.versi}</option>)}</Select></Field>
+                  <Submit variant="aksen" className="w-full">Buat sesi</Submit>
+                </ActionForm>
+              </Modal>
             ) : <Alert tone="biru">Belum ada temuan dalam cakupan — sesi AHP tidak diperlukan.</Alert>
           ) : <Alert tone="aksen">Belum ada model AHP tervalidasi. Admin perlu memvalidasi model pada menu Model AHP.</Alert>}
         </div>

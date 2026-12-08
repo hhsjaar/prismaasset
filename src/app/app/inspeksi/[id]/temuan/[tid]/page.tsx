@@ -1,5 +1,6 @@
+import { Modal } from "@/components/modal";
 import { notFound } from "next/navigation";
-import { AlertTriangle, Calculator, Trash2, Wand2 } from "lucide-react";
+import { AlertTriangle, Calculator, Camera, ClipboardPen, Pencil, Plus, Trash2, Wand2 } from "lucide-react";
 import { wajib } from "@/lib/auth";
 import { hargaItems } from "@/lib/harga";
 import { ActionForm, Submit } from "@/components/form";
@@ -52,42 +53,61 @@ export default async function DetailTemuan({ params }: { params: Promise<{ id: s
       <div className="grid gap-6 xl:grid-cols-[1fr_380px]">
         <div className="min-w-0 space-y-6">
           <Card>
-            <CardHeader title="Data temuan" desc={`${t.nama_area}${t.nama_ruang ? ` / ${t.nama_ruang}` : ""} · ${t.kelompok_komponen} — ${t.nama_komponen}`} />
+            <CardHeader
+              title="Data temuan"
+              desc={`${t.nama_area}${t.nama_ruang ? ` / ${t.nama_ruang}` : ""} · ${t.kelompok_komponen} — ${t.nama_komponen}`}
+              action={
+                <Modal size="lg" btnSize="sm" variant="outline" trigger={<><Pencil className="size-3.5" /> Ubah</>} title={`Ubah temuan ${t.kode}`}>
+                  <ActionForm action={ubahTemuan} className="grid gap-3 sm:grid-cols-2">
+                    <input type="hidden" name="id" value={t.id} /><input type="hidden" name="id_inspeksi" value={id} />
+                    <Field label="Jenis"><Select name="id_jenis" defaultValue={t.id_jenis}>{jenis.data?.map((j) => <option key={j.id} value={j.id}>{j.nama_jenis}</option>)}</Select></Field>
+                    <Field label="Tingkat"><Select name="id_tingkat" defaultValue={t.id_tingkat}>{tingkat.data?.filter((x) => x.kode !== "TR").map((x) => <option key={x.id} value={x.id}>{x.nama}</option>)}</Select></Field>
+                    <Field label="Keterangan" className="sm:col-span-2"><Textarea name="keterangan" defaultValue={t.keterangan ?? ""} rows={2} /></Field>
+                    <Field label="Dugaan penyebab"><Input name="dugaan_penyebab" defaultValue={t.dugaan_penyebab ?? ""} /></Field>
+                    <Field label="Catatan teknisi"><Input name="catatan_teknisi" defaultValue={t.catatan_teknisi ?? ""} /></Field>
+                    <Field label="Status cakupan">
+                      <Select name="status_cakupan" defaultValue={t.status_cakupan}><option value="dalam_cakupan">Dalam cakupan</option><option value="luar_cakupan">Luar cakupan</option><option value="kajian_lanjutan">Kajian lanjutan</option></Select>
+                    </Field>
+                    {!teknisi && (
+                      <Field label="Status validasi">
+                        <Select name="status_validasi" defaultValue={t.status_validasi}><option value="belum">Belum</option><option value="terverifikasi">Terverifikasi</option><option value="perlu_revisi">Perlu revisi</option></Select>
+                      </Field>
+                    )}
+                    <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" name="indikasi_struktural" defaultChecked={t.indikasi_struktural} className="size-4 accent-aksen-600" /> Indikasi struktural (otomatis diarahkan ke kajian lanjutan)</label>
+                    <div className="sm:col-span-2"><Submit className="w-full">Simpan perubahan</Submit></div>
+                  </ActionForm>
+                  <ActionForm action={hapusTemuan} className="mt-4 border-t border-beton-100 pt-3">
+                    <input type="hidden" name="id" value={t.id} /><input type="hidden" name="id_inspeksi" value={id} />
+                    <Submit size="sm" variant="ghost" className="text-red-600" confirm="Hapus temuan beserta pengukuran, foto, dan rencananya?"><Trash2 className="size-4" /> Hapus temuan</Submit>
+                  </ActionForm>
+                </Modal>
+              }
+            />
             <div className="p-5">
               <Dl cols={3} items={[
                 ["Jenis kerusakan", t.nama_jenis], ["Persentase kerusakan", persen(t.persentase_kerusakan)], ["Dicatat", tanggal(t.dibuat)],
                 ["Keterangan", t.keterangan], ["Dugaan penyebab", t.dugaan_penyebab], ["Catatan teknisi", t.catatan_teknisi],
               ]} />
-              <details className="mt-5">
-                <summary className="cursor-pointer text-sm font-semibold text-biru-700">Ubah data temuan</summary>
-                <ActionForm action={ubahTemuan} className="mt-3 grid gap-3 sm:grid-cols-2">
-                  <input type="hidden" name="id" value={t.id} /><input type="hidden" name="id_inspeksi" value={id} />
-                  <Field label="Jenis"><Select name="id_jenis" defaultValue={t.id_jenis}>{jenis.data?.map((j) => <option key={j.id} value={j.id}>{j.nama_jenis}</option>)}</Select></Field>
-                  <Field label="Tingkat"><Select name="id_tingkat" defaultValue={t.id_tingkat}>{tingkat.data?.filter((x) => x.kode !== "TR").map((x) => <option key={x.id} value={x.id}>{x.nama}</option>)}</Select></Field>
-                  <Field label="Keterangan" className="sm:col-span-2"><Textarea name="keterangan" defaultValue={t.keterangan ?? ""} rows={2} /></Field>
-                  <Field label="Dugaan penyebab"><Input name="dugaan_penyebab" defaultValue={t.dugaan_penyebab ?? ""} /></Field>
-                  <Field label="Catatan teknisi"><Input name="catatan_teknisi" defaultValue={t.catatan_teknisi ?? ""} /></Field>
-                  <Field label="Status cakupan">
-                    <Select name="status_cakupan" defaultValue={t.status_cakupan}><option value="dalam_cakupan">Dalam cakupan</option><option value="luar_cakupan">Luar cakupan</option><option value="kajian_lanjutan">Kajian lanjutan</option></Select>
-                  </Field>
-                  {!teknisi && (
-                    <Field label="Status validasi">
-                      <Select name="status_validasi" defaultValue={t.status_validasi}><option value="belum">Belum</option><option value="terverifikasi">Terverifikasi</option><option value="perlu_revisi">Perlu revisi</option></Select>
-                    </Field>
-                  )}
-                  <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" name="indikasi_struktural" defaultChecked={t.indikasi_struktural} className="size-4 accent-aksen-600" /> Indikasi struktural (otomatis diarahkan ke kajian lanjutan)</label>
-                  <div className="flex flex-wrap gap-2 sm:col-span-2"><Submit size="sm">Simpan perubahan</Submit></div>
-                </ActionForm>
-                <ActionForm action={hapusTemuan} className="mt-3">
-                  <input type="hidden" name="id" value={t.id} /><input type="hidden" name="id_inspeksi" value={id} />
-                  <Submit size="sm" variant="ghost" className="text-red-600" confirm="Hapus temuan beserta pengukuran, foto, dan rencananya?"><Trash2 className="size-4" /> Hapus temuan</Submit>
-                </ActionForm>
-              </details>
             </div>
           </Card>
 
           <Card>
-            <CardHeader title="Pengukuran" desc="Persentase kerusakan = Σ nilai rusak / Σ nilai total × 100% (dimensi luas diutamakan)." />
+            <CardHeader
+              title="Pengukuran"
+              desc="Persentase kerusakan = Σ nilai rusak / Σ nilai total × 100% (dimensi luas diutamakan)."
+              action={
+                <Modal btnSize="sm" variant="outline" trigger={<><Plus className="size-3.5" /> Tambah</>} title="Tambah pengukuran">
+                  <ActionForm action={tambahPengukuran} className="grid gap-3 sm:grid-cols-2">
+                    <input type="hidden" name="id_temuan" value={t.id} /><input type="hidden" name="id_inspeksi" value={id} />
+                    <Field label="Dimensi"><Select name="nama_dimensi">{Object.keys(satuanDasar).map((d) => <option key={d} value={d}>{label(d)}</option>)}</Select></Field>
+                    <Field label="Satuan" required><Input name="satuan" defaultValue="m2" required /></Field>
+                    <Field label="Total"><Input name="nilai_asli" type="number" step="0.0001" min={0} /></Field>
+                    <Field label="Rusak" required><Input name="nilai_rusak" type="number" step="0.0001" min={0} required /></Field>
+                    <div className="sm:col-span-2"><Submit className="w-full">Tambah</Submit></div>
+                  </ActionForm>
+                </Modal>
+              }
+            />
             {ukur.data?.length ? (
               <Table>
                 <thead><tr><Th>Dimensi</Th><Th className="text-right">Total</Th><Th className="text-right">Rusak</Th><Th>Satuan</Th><Th>Metode</Th><Th /></tr></thead>
@@ -107,14 +127,6 @@ export default async function DetailTemuan({ params }: { params: Promise<{ id: s
                 </tbody>
               </Table>
             ) : <p className="px-5 py-4 text-sm text-beton-500">Belum ada pengukuran.</p>}
-            <ActionForm action={tambahPengukuran} resetOnSuccess className="grid gap-3 border-t border-beton-100 p-5 sm:grid-cols-6">
-              <input type="hidden" name="id_temuan" value={t.id} /><input type="hidden" name="id_inspeksi" value={id} />
-              <Field label="Dimensi" className="sm:col-span-2"><Select name="nama_dimensi">{Object.keys(satuanDasar).map((d) => <option key={d} value={d}>{label(d)}</option>)}</Select></Field>
-              <Field label="Total"><Input name="nilai_asli" type="number" step="0.0001" min={0} /></Field>
-              <Field label="Rusak" required><Input name="nilai_rusak" type="number" step="0.0001" min={0} required /></Field>
-              <Field label="Satuan" required><Input name="satuan" defaultValue="m2" required /></Field>
-              <div className="flex items-end"><Submit className="w-full">Tambah</Submit></div>
-            </ActionForm>
           </Card>
 
           {/* ------------------- Rencana penanganan ------------------- */}
@@ -137,14 +149,19 @@ export default async function DetailTemuan({ params }: { params: Promise<{ id: s
                 </div>
                 {teknisi ? (
                   <>
-                    <Dl items={[["Analisis kerusakan", rencanaAktif.analisis_kerusakan], ["Estimasi waktu", rencanaAktif.estimasi_waktu], ["Langkah perbaikan", <span key="l" className="whitespace-pre-line">{rencanaAktif.langkah_perbaikan}</span>], ["Kompetensi", rencanaAktif.kompetensi]]} />
-                    <ActionForm action={ubahRencana} className="space-y-2">
-                      <input type="hidden" name="id" value={rencanaAktif.id} /><input type="hidden" name="id_inspeksi" value={id} />
-                      <Field label="Masukan teknis"><Textarea name="masukan_teknisi" defaultValue={rencanaAktif.masukan_teknisi ?? ""} /></Field>
-                      <Submit size="sm">Kirim masukan</Submit>
-                    </ActionForm>
+                    <Dl items={[["Analisis kerusakan", rencanaAktif.analisis_kerusakan], ["Estimasi waktu", rencanaAktif.estimasi_waktu], ["Langkah perbaikan", <span key="l" className="whitespace-pre-line">{rencanaAktif.langkah_perbaikan}</span>], ["Kompetensi", rencanaAktif.kompetensi], ["Masukan teknis", rencanaAktif.masukan_teknisi]]} />
+                    <Modal btnSize="sm" trigger={<><ClipboardPen className="size-3.5" /> Beri masukan</>} title="Masukan teknis">
+                      <ActionForm action={ubahRencana} className="space-y-3">
+                        <input type="hidden" name="id" value={rencanaAktif.id} /><input type="hidden" name="id_inspeksi" value={id} />
+                        <Field label="Masukan teknis"><Textarea name="masukan_teknisi" rows={5} defaultValue={rencanaAktif.masukan_teknisi ?? ""} /></Field>
+                        <Submit className="w-full">Kirim masukan</Submit>
+                      </ActionForm>
+                    </Modal>
                   </>
                 ) : (
+                  <>
+                  <Dl items={[["Analisis kerusakan", rencanaAktif.analisis_kerusakan], ["Estimasi waktu", rencanaAktif.estimasi_waktu], ["Langkah perbaikan", <span key="l" className="whitespace-pre-line">{rencanaAktif.langkah_perbaikan}</span>], ["Kompetensi", rencanaAktif.kompetensi], ["Jumlah tenaga", rencanaAktif.jumlah_teknisi], ["Masukan teknisi", rencanaAktif.masukan_teknisi]]} />
+                  <Modal size="lg" btnSize="sm" trigger={<><Pencil className="size-3.5" /> Ubah rencana</>} title="Ubah rencana penanganan" desc={`Versi ${rencanaAktif.versi} · ${rencanaAktif.kode_metode}`}>
                   <ActionForm action={ubahRencana} className="grid gap-3 sm:grid-cols-2">
                     <input type="hidden" name="id" value={rencanaAktif.id} /><input type="hidden" name="id_inspeksi" value={id} />
                     <Field label="Analisis kerusakan" className="sm:col-span-2"><Textarea name="analisis_kerusakan" defaultValue={rencanaAktif.analisis_kerusakan ?? ""} rows={2} /></Field>
@@ -159,19 +176,21 @@ export default async function DetailTemuan({ params }: { params: Promise<{ id: s
                         <option value="disetujui" disabled={!bolehSahkan}>Disetujui</option>
                       </Select>
                     </Field>
-                    <div className="flex items-end gap-2"><Submit>Simpan rencana</Submit></div>
+                    <div className="flex items-end"><Submit className="w-full">Simpan rencana</Submit></div>
                   </ActionForm>
+                  </Modal>
+                  </>
                 )}
               </div>
             ) : <p className="px-5 py-4 text-sm text-beton-500">Belum ada rencana penanganan.</p>}
 
             {!teknisi && (
-              <details className="border-t border-beton-100" open={!rencanaAktif}>
-                <summary className="cursor-pointer px-5 py-3 text-sm font-semibold text-biru-700">{rencanaAktif ? "Buat versi rencana baru" : "Susun rencana penanganan"}</summary>
-                <div className="space-y-3 px-5 pb-5">
+              <div className="border-t border-beton-100 px-5 py-3">
+                <Modal size="lg" btnSize="sm" variant="aksen" trigger={<><Wand2 className="size-3.5" /> {rencanaAktif ? "Buat versi rencana baru" : "Susun rencana penanganan"}</>} title="Pilih metode penanganan">
+                <div className="space-y-3">
                   {rekom.length === 0 && <Alert tone="aksen">Matriks belum memiliki rekomendasi untuk kombinasi jenis × tingkat ini. Pilih metode secara manual dari Data Acuan.</Alert>}
                   {rekom.map((m) => (
-                    <ActionForm key={m.metode.kode_metode} action={buatRencana} className="rounded-lg border border-beton-200 p-4">
+                    <ActionForm key={m.metode.kode_metode} action={buatRencana} className="rounded-2xl border border-beton-200 p-4 transition hover:border-biru-300">
                       <input type="hidden" name="id_temuan" value={t.id} /><input type="hidden" name="id_inspeksi" value={id} />
                       <input type="hidden" name="kode_metode" value={m.metode.kode_metode} />
                       <input type="hidden" name="langkah_perbaikan" value={m.metode.langkah_kerja ?? ""} />
@@ -193,7 +212,8 @@ export default async function DetailTemuan({ params }: { params: Promise<{ id: s
                     </ActionForm>
                   ))}
                 </div>
-              </details>
+                </Modal>
+              </div>
             )}
             {!teknisi && rencana.data && rencana.data.length > 1 && (
               <div className="border-t border-beton-100 px-5 py-3 text-xs text-beton-500">
@@ -235,22 +255,24 @@ export default async function DetailTemuan({ params }: { params: Promise<{ id: s
                           </p>
                         </div>
                         {q.formula_volume && <p className="mt-0.5 text-xs text-beton-500">Rumus: {q.formula_volume}</p>}
-                        {!teknisi ? (
-                          <ActionForm action={simpanQTO} className="mt-2 grid items-end gap-2 sm:grid-cols-[110px_90px_130px_1fr_auto_auto]">
-                            <input type="hidden" name="id" value={q.id} /><input type="hidden" name="id_inspeksi" value={id} />
-                            <Field label="Dimensi D"><Input name="dimensi_dasar" type="number" step="0.0001" min={0} defaultValue={q.dimensi_dasar} /></Field>
-                            <Field label="Faktor f"><Input name="faktor" type="number" step="0.0001" min={0.0001} defaultValue={q.faktor} /></Field>
-                            <Field label="Sumber"><Select name="sumber_volume" defaultValue={q.sumber_volume}><option value="pengukuran">Pengukuran</option><option value="manual">Manual</option></Select></Field>
-                            <Field label="Keterangan"><Input name="keterangan" defaultValue={q.keterangan ?? ""} /></Field>
-                            <Submit size="sm">Simpan</Submit>
-                            <span />
-                          </ActionForm>
-                        ) : q.keterangan && <p className="text-xs text-beton-500">{q.keterangan}</p>}
+                        {q.keterangan && <p className="mt-0.5 text-xs text-beton-500">{q.keterangan}</p>}
                         {!teknisi && (
-                          <ActionForm action={hapusQTO} hideMessage className="mt-1">
-                            <input type="hidden" name="id" value={q.id} /><input type="hidden" name="id_inspeksi" value={id} />
-                            <button className="text-xs text-beton-400 hover:text-red-600">hapus baris</button>
-                          </ActionForm>
+                          <div className="mt-2 flex flex-wrap items-center gap-2">
+                            <Modal btnSize="sm" variant="outline" trigger={<><Pencil className="size-3.5" /> Ubah volume</>} title={q.uraian} desc={`${q.kode_item} · Q = D × f`}>
+                              <ActionForm action={simpanQTO} className="grid gap-3 sm:grid-cols-3">
+                                <input type="hidden" name="id" value={q.id} /><input type="hidden" name="id_inspeksi" value={id} />
+                                <Field label="Dimensi D"><Input name="dimensi_dasar" type="number" step="0.0001" min={0} defaultValue={q.dimensi_dasar} /></Field>
+                                <Field label="Faktor f"><Input name="faktor" type="number" step="0.0001" min={0.0001} defaultValue={q.faktor} /></Field>
+                                <Field label="Sumber"><Select name="sumber_volume" defaultValue={q.sumber_volume}><option value="pengukuran">Pengukuran</option><option value="manual">Manual</option></Select></Field>
+                                <Field label="Keterangan" className="sm:col-span-3"><Input name="keterangan" defaultValue={q.keterangan ?? ""} /></Field>
+                                <div className="sm:col-span-3"><Submit className="w-full">Simpan</Submit></div>
+                              </ActionForm>
+                            </Modal>
+                            <ActionForm action={hapusQTO} hideMessage>
+                              <input type="hidden" name="id" value={q.id} /><input type="hidden" name="id_inspeksi" value={id} />
+                              <Submit size="sm" variant="ghost" confirm="Hapus baris QTO ini?"><Trash2 className="size-3.5" /> Hapus</Submit>
+                            </ActionForm>
+                          </div>
                         )}
                         {h && !h.lengkap && h.kurang.length > 0 && <p className="mt-1 text-xs text-red-600">Harga dasar belum tersedia: {h.kurang.join(", ")} — lengkapi melalui survei harga.</p>}
                       </div>
@@ -263,17 +285,18 @@ export default async function DetailTemuan({ params }: { params: Promise<{ id: s
                 </div>
               ) : <Empty title="QTO belum disusun" desc="Klik “Susun dari metode” untuk membentuk daftar volume pekerjaan." />}
               {!teknisi && (
-                <details className="border-t border-beton-100">
-                  <summary className="cursor-pointer px-5 py-3 text-sm font-semibold text-biru-700">Tambah item pekerjaan manual</summary>
-                  <ActionForm action={tambahQTO} resetOnSuccess className="grid gap-3 px-5 pb-5 sm:grid-cols-[1fr_110px_90px]">
-                    <input type="hidden" name="id_rencana" value={rencanaAktif.id} /><input type="hidden" name="id_inspeksi" value={id} />
-                    <Field label="Item pekerjaan" className="sm:col-span-3"><Select name="id_item">{items.data?.map((it) => <option key={it.id} value={it.id}>{it.kode} · {it.uraian} ({it.satuan})</option>)}</Select></Field>
-                    <Field label="Dimensi D"><Input name="dimensi_dasar" type="number" step="0.0001" min={0} required /></Field>
-                    <Field label="Faktor f"><Input name="faktor" type="number" step="0.0001" min={0.0001} defaultValue={1} /></Field>
-                    <Field label="Keterangan" className="sm:col-span-3" required><Input name="keterangan" required placeholder="Dasar perhitungan volume" /></Field>
-                    <div><Submit>Tambah</Submit></div>
-                  </ActionForm>
-                </details>
+                <div className="border-t border-beton-100 px-5 py-3">
+                  <Modal btnSize="sm" variant="outline" trigger={<><Plus className="size-3.5" /> Tambah item manual</>} title="Tambah item pekerjaan manual">
+                    <ActionForm action={tambahQTO} className="grid gap-3 sm:grid-cols-2">
+                      <input type="hidden" name="id_rencana" value={rencanaAktif.id} /><input type="hidden" name="id_inspeksi" value={id} />
+                      <Field label="Item pekerjaan" className="sm:col-span-2"><Select name="id_item">{items.data?.map((it) => <option key={it.id} value={it.id}>{it.kode} · {it.uraian} ({it.satuan})</option>)}</Select></Field>
+                      <Field label="Dimensi D"><Input name="dimensi_dasar" type="number" step="0.0001" min={0} required /></Field>
+                      <Field label="Faktor f"><Input name="faktor" type="number" step="0.0001" min={0.0001} defaultValue={1} /></Field>
+                      <Field label="Keterangan" className="sm:col-span-2" required><Input name="keterangan" required placeholder="Dasar perhitungan volume" /></Field>
+                      <div className="sm:col-span-2"><Submit className="w-full">Tambah</Submit></div>
+                    </ActionForm>
+                  </Modal>
+                </div>
               )}
             </Card>
           )}
@@ -281,7 +304,15 @@ export default async function DetailTemuan({ params }: { params: Promise<{ id: s
 
         <div className="space-y-6">
           <Card>
-            <CardHeader title="Foto kondisi" desc={`${foto.data?.length ?? 0} foto`} />
+            <CardHeader
+              title="Foto kondisi"
+              desc={`${foto.data?.length ?? 0} foto`}
+              action={
+                <Modal size="sm" btnSize="sm" variant="outline" trigger={<><Camera className="size-3.5" /> Unggah</>} title="Unggah foto">
+                  <UnggahFoto idInspeksi={Number(id)} idTemuan={t.id} />
+                </Modal>
+              }
+            />
             <div className="space-y-4 p-5">
               {foto.data?.length ? (
                 <div className="grid grid-cols-2 gap-3">
@@ -302,7 +333,6 @@ export default async function DetailTemuan({ params }: { params: Promise<{ id: s
                   ))}
                 </div>
               ) : <p className="text-sm text-beton-500">Belum ada foto.</p>}
-              <UnggahFoto idInspeksi={Number(id)} idTemuan={t.id} />
             </div>
           </Card>
           {rekom[0] && (

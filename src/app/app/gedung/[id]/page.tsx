@@ -1,6 +1,7 @@
+import { Modal } from "@/components/modal";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Trash2 } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { wajib } from "@/lib/auth";
 import { ActionForm, Submit } from "@/components/form";
 import { Badge, Card, CardHeader, Dl, Empty, Field, Input, PageHeader, Select, Table, Tabs, Td, Th, toneStatus } from "@/components/ui";
@@ -44,29 +45,70 @@ export default async function DetailGedung({ params, searchParams }: { params: P
 
       {tab === "info" && (
         <Card>
-          <CardHeader title="Informasi gedung" />
-          {admin ? (
-            <ActionForm action={ubahGedung} className="p-5">
-              <input type="hidden" name="id" value={g.id} />
-              <FieldsGedung g={g} />
-              <label className="mt-4 flex items-center gap-2 text-sm"><input type="checkbox" name="aktif" defaultChecked={g.aktif} className="size-4 accent-biru-700" /> Gedung aktif</label>
-              <div className="mt-5"><Submit>Simpan perubahan</Submit></div>
-            </ActionForm>
-          ) : (
-            <div className="p-5">
-              <Dl cols={3} items={[
-                ["Kode", g.kode_gedung], ["Fungsi", g.fungsi], ["Jenis hunian", label(g.jenis_hunian)],
-                ["Klasifikasi", label(g.klasifikasi)], ["Jumlah lantai", g.jumlah_lantai], ["Luas lantai", `${angka(g.luas_lantai_m2)} m²`],
-                ["Tahun dibangun", g.tahun_dibangun], ["Pengelola", g.pengelola], ["Catatan", g.catatan],
-              ]} />
-            </div>
-          )}
+          <CardHeader
+            title="Informasi gedung"
+            action={admin && (
+              <Modal size="lg" btnSize="sm" trigger={<><Pencil className="size-3.5" /> Ubah</>} title="Ubah data gedung">
+                <ActionForm action={ubahGedung}>
+                  <input type="hidden" name="id" value={g.id} />
+                  <FieldsGedung g={g} />
+                  <label className="mt-4 flex items-center gap-2 text-sm"><input type="checkbox" name="aktif" defaultChecked={g.aktif} className="size-4 accent-biru-700" /> Gedung aktif</label>
+                  <div className="mt-5"><Submit className="w-full">Simpan perubahan</Submit></div>
+                </ActionForm>
+              </Modal>
+            )}
+          />
+          <div className="p-5">
+            <Dl cols={3} items={[
+              ["Kode", g.kode_gedung], ["Fungsi", g.fungsi], ["Jenis hunian", label(g.jenis_hunian)],
+              ["Klasifikasi", label(g.klasifikasi)], ["Jumlah lantai", g.jumlah_lantai], ["Luas lantai", `${angka(g.luas_lantai_m2)} m²`],
+              ["Tahun dibangun", g.tahun_dibangun], ["Pengelola", g.pengelola], ["Catatan", g.catatan],
+            ]} />
+          </div>
         </Card>
       )}
 
       {tab === "area" && (
-        <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
-          <div className="space-y-4">
+        <div className="space-y-4">
+          {admin && (
+            <div className="flex flex-wrap justify-end gap-2">
+              {areas.length > 0 && (
+                <Modal variant="outline" trigger={<><Plus className="size-4" /> Tambah ruang</>} title="Tambah ruang">
+                  <ActionForm action={tambahRuang} className="space-y-3">
+                    <input type="hidden" name="id_gedung" value={g.id} />
+                    <Field label="Area" required><Select name="id_area" required>{areas.map((a) => <option key={a.id} value={a.id}>{a.kode_area} · {a.nama_area}</option>)}</Select></Field>
+                    <div className="grid grid-cols-2 gap-3">
+                      <Field label="Kode" required><Input name="kode_ruang" required placeholder="R-201" /></Field>
+                      <Field label="Lantai"><Input name="lantai" /></Field>
+                    </div>
+                    <Field label="Nama ruang" required><Input name="nama_ruang" required /></Field>
+                    <Field label="Fungsi" required><Input name="fungsi" required placeholder="Koridor / Kamar mandi / Ruang tamu" /></Field>
+                    <Submit className="w-full">Tambah ruang</Submit>
+                  </ActionForm>
+                </Modal>
+              )}
+              <Modal variant="aksen" trigger={<><Plus className="size-4" /> Tambah area</>} title="Tambah area">
+                <ActionForm action={tambahArea} className="space-y-3">
+                  <input type="hidden" name="id_gedung" value={g.id} />
+                  <div className="grid grid-cols-2 gap-3">
+                    <Field label="Kode" required><Input name="kode_area" required placeholder="T1-L2" /></Field>
+                    <Field label="Lantai"><Input name="lantai" placeholder="2" /></Field>
+                  </div>
+                  <Field label="Nama area" required><Input name="nama_area" required placeholder="Tower 1 Lantai 2" /></Field>
+                  <div className="grid grid-cols-2 gap-3">
+                    <Field label="Jenis"><Select name="jenis_area" defaultValue="lantai">{JENIS_AREA.map((j) => <option key={j} value={j}>{label(j)}</option>)}</Select></Field>
+                    <Field label="Kategori objek"><Select name="kategori_objek" defaultValue="bagian_bersama">{KATEGORI.map((j) => <option key={j} value={j}>{label(j)}</option>)}</Select></Field>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <Field label="Tower"><Input name="tower" /></Field>
+                    <Field label="No. unit"><Input name="nomor_unit" /></Field>
+                  </div>
+                  <Field label="Area induk"><Select name="id_area_induk" defaultValue=""><option value="">—</option>{areas.map((a) => <option key={a.id} value={a.id}>{a.kode_area} · {a.nama_area}</option>)}</Select></Field>
+                  <Submit className="w-full">Tambah area</Submit>
+                </ActionForm>
+              </Modal>
+            </div>
+          )}
             {areas.length === 0 && <Card><Empty title="Belum ada area" desc="Area dapat berupa tower, lantai, unit sarusun, koridor, tangga, atap, atau fasad." /></Card>}
             {areas.map((a) => {
               const rs = (ruang.data ?? []).filter((r) => r.id_area === a.id);
@@ -107,48 +149,6 @@ export default async function DetailGedung({ params, searchParams }: { params: P
                 </Card>
               );
             })}
-          </div>
-          {admin && (
-            <div className="space-y-4">
-              <Card>
-                <CardHeader title="Tambah area" />
-                <ActionForm action={tambahArea} resetOnSuccess className="space-y-3 p-5">
-                  <input type="hidden" name="id_gedung" value={g.id} />
-                  <div className="grid grid-cols-2 gap-3">
-                    <Field label="Kode" required><Input name="kode_area" required placeholder="T1-L2" /></Field>
-                    <Field label="Lantai"><Input name="lantai" placeholder="2" /></Field>
-                  </div>
-                  <Field label="Nama area" required><Input name="nama_area" required placeholder="Tower 1 Lantai 2" /></Field>
-                  <div className="grid grid-cols-2 gap-3">
-                    <Field label="Jenis"><Select name="jenis_area" defaultValue="lantai">{JENIS_AREA.map((j) => <option key={j} value={j}>{label(j)}</option>)}</Select></Field>
-                    <Field label="Kategori objek"><Select name="kategori_objek" defaultValue="bagian_bersama">{KATEGORI.map((j) => <option key={j} value={j}>{label(j)}</option>)}</Select></Field>
-                  </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    <Field label="Tower"><Input name="tower" /></Field>
-                    <Field label="No. unit"><Input name="nomor_unit" /></Field>
-                  </div>
-                  <Field label="Area induk"><Select name="id_area_induk" defaultValue=""><option value="">—</option>{areas.map((a) => <option key={a.id} value={a.id}>{a.kode_area} · {a.nama_area}</option>)}</Select></Field>
-                  <Submit className="w-full">Tambah area</Submit>
-                </ActionForm>
-              </Card>
-              {areas.length > 0 && (
-                <Card>
-                  <CardHeader title="Tambah ruang" />
-                  <ActionForm action={tambahRuang} resetOnSuccess className="space-y-3 p-5">
-                    <input type="hidden" name="id_gedung" value={g.id} />
-                    <Field label="Area" required><Select name="id_area" required>{areas.map((a) => <option key={a.id} value={a.id}>{a.kode_area} · {a.nama_area}</option>)}</Select></Field>
-                    <div className="grid grid-cols-2 gap-3">
-                      <Field label="Kode" required><Input name="kode_ruang" required placeholder="R-201" /></Field>
-                      <Field label="Lantai"><Input name="lantai" /></Field>
-                    </div>
-                    <Field label="Nama ruang" required><Input name="nama_ruang" required /></Field>
-                    <Field label="Fungsi" required><Input name="fungsi" required placeholder="Koridor / Kamar mandi / Ruang tamu" /></Field>
-                    <Submit className="w-full">Tambah ruang</Submit>
-                  </ActionForm>
-                </Card>
-              )}
-            </div>
-          )}
         </div>
       )}
 
@@ -172,9 +172,28 @@ export default async function DetailGedung({ params, searchParams }: { params: P
       )}
 
       {tab === "penugasan" && admin && (
-        <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
           <Card>
-            <CardHeader title="Penugasan pengguna" desc="User dan Teknisi hanya dapat mengakses gedung dengan penugasan aktif." />
+            <CardHeader
+              title="Penugasan pengguna"
+              desc="User dan Teknisi hanya dapat mengakses gedung dengan penugasan aktif."
+              action={
+                <Modal size="sm" btnSize="sm" variant="aksen" trigger={<><Plus className="size-3.5" /> Tugaskan</>} title="Tugaskan pengguna">
+                  <ActionForm action={tambahPenugasan} className="space-y-3">
+                    <input type="hidden" name="id_gedung" value={g.id} />
+                    <Field label="Pengguna aktif" required>
+                      <Select name="id_pengguna" required>
+                        {(pengguna.data ?? []).map((u) => <option key={u.id} value={u.id}>{u.nama} ({label(u.peran)})</option>)}
+                      </Select>
+                    </Field>
+                    <div className="grid grid-cols-2 gap-3">
+                      <Field label="Mulai"><Input type="date" name="tanggal_mulai" defaultValue={new Date().toISOString().slice(0, 10)} /></Field>
+                      <Field label="Selesai"><Input type="date" name="tanggal_selesai" /></Field>
+                    </div>
+                    <Submit className="w-full">Tugaskan</Submit>
+                  </ActionForm>
+                </Modal>
+              }
+            />
             {tugas.data?.length ? (
               <Table>
                 <thead><tr><Th>Pengguna</Th><Th>Peran</Th><Th>Periode</Th><Th>Status</Th><Th /></tr></thead>
@@ -201,23 +220,6 @@ export default async function DetailGedung({ params, searchParams }: { params: P
               </Table>
             ) : <Empty title="Belum ada penugasan" />}
           </Card>
-          <Card>
-            <CardHeader title="Tugaskan pengguna" />
-            <ActionForm action={tambahPenugasan} resetOnSuccess className="space-y-3 p-5">
-              <input type="hidden" name="id_gedung" value={g.id} />
-              <Field label="Pengguna aktif" required>
-                <Select name="id_pengguna" required>
-                  {(pengguna.data ?? []).map((u) => <option key={u.id} value={u.id}>{u.nama} ({label(u.peran)})</option>)}
-                </Select>
-              </Field>
-              <div className="grid grid-cols-2 gap-3">
-                <Field label="Mulai"><Input type="date" name="tanggal_mulai" defaultValue={new Date().toISOString().slice(0, 10)} /></Field>
-                <Field label="Selesai"><Input type="date" name="tanggal_selesai" /></Field>
-              </div>
-              <Submit className="w-full">Tugaskan</Submit>
-            </ActionForm>
-          </Card>
-        </div>
       )}
     </>
   );

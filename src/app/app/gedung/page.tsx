@@ -1,8 +1,9 @@
+import { Modal } from "@/components/modal";
 import Link from "next/link";
 import { Building2, Layers, Plus } from "lucide-react";
 import { wajib } from "@/lib/auth";
 import { ActionForm, Submit } from "@/components/form";
-import { Badge, Card, CardHeader, Empty, PageHeader } from "@/components/ui";
+import { Badge, Card, Empty, PageHeader } from "@/components/ui";
 import { angka, label } from "@/lib/format";
 import { tambahGedung } from "./actions";
 import { FieldsGedung } from "./form-gedung";
@@ -18,28 +19,22 @@ export default async function GedungPage() {
       <PageHeader
         title="Gedung"
         desc={admin ? "Data induk gedung, area, ruang, dan penugasan pengguna." : "Gedung yang ditugaskan kepada Anda."}
-      />
-      {admin && (
-        <details className="group mb-6">
-          <summary className="inline-flex cursor-pointer list-none items-center gap-2 rounded-lg bg-biru-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-biru-700">
-            <Plus className="size-4" /> Tambah gedung
-          </summary>
-          <Card className="mt-3">
-            <CardHeader title="Gedung baru" />
-            <ActionForm action={tambahGedung} className="p-5">
+        action={admin && (
+          <Modal size="lg" variant="aksen" trigger={<><Plus className="size-4" /> Tambah gedung</>} title="Gedung baru">
+            <ActionForm action={tambahGedung}>
               <FieldsGedung />
-              <div className="mt-5"><Submit>Simpan gedung</Submit></div>
+              <div className="mt-5"><Submit variant="aksen" className="w-full">Simpan gedung</Submit></div>
             </ActionForm>
-          </Card>
-        </details>
-      )}
+          </Modal>
+        )}
+      />
       {data?.length ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {data.map((g) => (
             <Link key={g.id} href={`/app/gedung/${g.id}`} className="group">
-              <Card className="h-full p-5 transition group-hover:border-biru-300 group-hover:shadow-md">
+              <Card className="h-full p-5 transition duration-200 group-hover:-translate-y-1 group-hover:border-biru-300 group-hover:shadow-xl">
                 <div className="flex items-start justify-between gap-3">
-                  <div className="grid size-11 place-items-center rounded-lg bg-biru-50 text-biru-700"><Building2 className="size-5" /></div>
+                  <div className="grid size-11 place-items-center rounded-xl bg-gradient-to-br from-biru-500 to-biru-800 text-white shadow-md"><Building2 className="size-5" /></div>
                   <div className="flex gap-1.5">
                     {!g.aktif && <Badge tone="merah">Nonaktif</Badge>}
                     <Badge tone="biru">{g.kode_gedung}</Badge>

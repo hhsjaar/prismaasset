@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { Building2, ClipboardList, AlertTriangle, Wallet, ArrowRight, Info } from "lucide-react";
 import { wajib } from "@/lib/auth";
-import { Alert, Badge, Card, CardHeader, Empty, LinkButton, PageHeader, Stat, Table, Td, Th, toneStatus } from "@/components/ui";
+import { Alert, Badge, Card, CardHeader, Empty, LinkButton, Stat, Table, Td, Th, toneStatus } from "@/components/ui";
 import { BarKomponen, BarTingkat } from "@/components/charts/bar-tingkat";
 import { label, rupiah, tanggal } from "@/lib/format";
+import { ModalInspeksiBaru } from "./inspeksi/form-inspeksi";
 
 export const metadata = { title: "Dasbor" };
 
@@ -35,15 +36,22 @@ export default async function Dasbor({ searchParams }: { searchParams: Promise<{
 
   return (
     <>
-      <PageHeader
-        title={`Selamat datang, ${profil.nama.split(" ")[0] || "Pengguna"}`}
-        desc="Ringkasan kondisi gedung, temuan kerusakan, dan rencana biaya perawatan pada lingkup akses Anda."
-        action={profil.peran !== "teknisi" && <LinkButton href="/app/inspeksi/baru" variant="aksen">Inspeksi baru</LinkButton>}
-      />
+      <section className="sidebar relative mb-6 overflow-hidden rounded-3xl px-6 py-7 text-white shadow-xl shadow-biru-950/20 sm:px-8 sm:py-9">
+        <div aria-hidden className="absolute -right-10 -top-16 size-64 rounded-full border border-white/10" />
+        <div aria-hidden className="absolute -right-2 -top-8 size-44 rounded-full border border-white/10" />
+        <div className="relative flex flex-wrap items-end justify-between gap-5">
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-aksen-300">{tanggal(new Date().toISOString())}</p>
+            <h1 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">Selamat datang, {profil.nama.split(" ")[0] || "Pengguna"}</h1>
+            <p className="mt-2 max-w-xl text-sm text-biru-200">Ringkasan kondisi gedung, temuan kerusakan, dan rencana biaya perawatan pada lingkup akses Anda.</p>
+          </div>
+          {profil.peran !== "teknisi" && <ModalInspeksiBaru s={supabase} />}
+        </div>
+      </section>
       {sp.akses === "ditolak" && <div className="mb-5"><Alert tone="merah" title="Akses ditolak">Halaman tersebut tidak tersedia untuk peran Anda.</Alert></div>}
       {!!pending.count && (
         <div className="mb-5">
-          <Alert tone="aksen" title={`${pending.count} akun menunggu aktivasi`}>
+          <Alert tone="aksen" title={`${pending.count} akun belum aktif`}>
             <Link href="/app/pengguna" className="font-semibold underline">Tinjau di menu Pengguna</Link> untuk mengaktifkan, menetapkan peran, dan penugasan gedung.
           </Alert>
         </div>

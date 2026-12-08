@@ -1,3 +1,4 @@
+import { Modal } from "@/components/modal";
 import Link from "next/link";
 import { Calculator, FileSpreadsheet } from "lucide-react";
 import { wajib } from "@/lib/auth";
@@ -19,9 +20,29 @@ export default async function DaftarRAB({ params }: { params: Promise<{ id: stri
   const adaQto = new Set((qto ?? []).map((q) => q.id_temuan));
   const tanpaQto = dalam.filter((t) => !adaQto.has(t.id)).length;
   return (
-    <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
-      <Card className="min-w-0">
-        <CardHeader title="Versi RAB" desc="RAB final bersifat snapshot dan tidak dapat diubah; revisi disimpan sebagai versi baru." />
+      <Card>
+        <CardHeader
+          title="Versi RAB"
+          desc="RAB final bersifat snapshot dan tidak dapat diubah; revisi disimpan sebagai versi baru."
+          action={
+            <Modal variant="aksen" trigger={<><Calculator className="size-4" /> Susun RAB</>} title="Susun RAB baru">
+              <div className="space-y-3 text-sm">
+                <ul className="space-y-1 text-beton-700">
+                  <li>• Temuan dalam cakupan: <b>{dalam.length}</b></li>
+                  <li>• Baris QTO: <b>{qto?.length ?? 0}</b>{tanpaQto > 0 && <span className="text-aksen-700"> ({tanpaQto} temuan belum ber-QTO)</span>}</li>
+                  <li>• Urutan prioritas: {sesi?.[0] ? <b>Sesi AHP v{sesi[0].versi_sesi} ({label(sesi[0].status)})</b> : <span className="text-beton-500">belum ada sesi AHP — urut kode temuan</span>}</li>
+                </ul>
+                {tanpaQto > 0 && <Alert tone="aksen">Temuan tanpa QTO tidak akan masuk RAB.</Alert>}
+                <ActionForm action={susunRAB} className="space-y-3">
+                  <input type="hidden" name="id_inspeksi" value={id} />
+                  <Field label="Catatan versi"><Input name="catatan_revisi" placeholder="opsional" /></Field>
+                  <Submit variant="aksen" className="w-full"><Calculator className="size-4" /> Susun RAB</Submit>
+                </ActionForm>
+                <p className="text-xs text-beton-500">HSP = (Σ koef × HSD) × (1 + BU%). PPN = subtotal × DPP × tarif. Item dengan harga dasar belum tersedia ditandai “belum lengkap” tanpa harga fiktif.</p>
+              </div>
+            </Modal>
+          }
+        />
         {rab?.length ? (
           <Table>
             <thead><tr><Th>Nomor</Th><Th>Status</Th><Th className="text-right">Total</Th><Th className="text-right">Rasio HSBGN</Th><Th className="text-right">Belum lengkap</Th><Th>Dibuat</Th></tr></thead>
@@ -40,23 +61,5 @@ export default async function DaftarRAB({ params }: { params: Promise<{ id: stri
           </Table>
         ) : <Empty icon={<FileSpreadsheet />} title="Belum ada RAB" desc="Susun RAB dari QTO seluruh temuan dalam cakupan." />}
       </Card>
-      <Card>
-        <CardHeader title="Susun RAB baru" />
-        <div className="space-y-3 p-5 text-sm">
-          <ul className="space-y-1 text-beton-700">
-            <li>• Temuan dalam cakupan: <b>{dalam.length}</b></li>
-            <li>• Baris QTO: <b>{qto?.length ?? 0}</b>{tanpaQto > 0 && <span className="text-aksen-700"> ({tanpaQto} temuan belum ber-QTO)</span>}</li>
-            <li>• Urutan prioritas: {sesi?.[0] ? <b>Sesi AHP v{sesi[0].versi_sesi} ({label(sesi[0].status)})</b> : <span className="text-beton-500">belum ada sesi AHP — urut kode temuan</span>}</li>
-          </ul>
-          {tanpaQto > 0 && <Alert tone="aksen">Temuan tanpa QTO tidak akan masuk RAB.</Alert>}
-          <ActionForm action={susunRAB} className="space-y-3">
-            <input type="hidden" name="id_inspeksi" value={id} />
-            <Field label="Catatan versi"><Input name="catatan_revisi" placeholder="opsional" /></Field>
-            <Submit variant="aksen" className="w-full"><Calculator className="size-4" /> Susun RAB</Submit>
-          </ActionForm>
-          <p className="text-xs text-beton-500">HSP = (Σ koef × HSD) × (1 + BU%). PPN = subtotal × DPP × tarif. Item dengan harga dasar belum tersedia ditandai “belum lengkap” tanpa harga fiktif.</p>
-        </div>
-      </Card>
-    </div>
   );
 }

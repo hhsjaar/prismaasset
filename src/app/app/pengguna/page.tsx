@@ -1,7 +1,9 @@
+import { Modal } from "@/components/modal";
+import { Pencil } from "lucide-react";
 import Link from "next/link";
 import { wajib, namaPeran } from "@/lib/auth";
 import { ActionForm, Submit } from "@/components/form";
-import { Badge, Card, CardHeader, Input, PageHeader, Select } from "@/components/ui";
+import { Badge, Card, CardHeader, Field, Input, PageHeader, Select } from "@/components/ui";
 import { tanggal } from "@/lib/format";
 import type { Peran } from "@/lib/types";
 import { ubahPengguna } from "./actions";
@@ -22,27 +24,30 @@ export default async function Pengguna() {
           const g = (tugas ?? []).filter((t) => t.id_pengguna === u.id).map((t) => t.gedung as unknown as { id: number; nama_gedung: string });
           return (
             <Card key={u.id} className="p-4 sm:p-5">
-              <ActionForm action={ubahPengguna} className="grid items-center gap-4 lg:grid-cols-[1.4fr_160px_1fr_auto]">
-                <input type="hidden" name="id" value={u.id} />
+              <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="min-w-0">
                   <p className="flex flex-wrap items-center gap-2 font-semibold">
-                    {u.nama || "—"} {u.id === profil.id && <Badge tone="biru">Anda</Badge>} {!u.aktif && <Badge tone="aksen">Menunggu aktivasi</Badge>}
+                    {u.nama || "—"} {u.id === profil.id && <Badge tone="biru">Anda</Badge>}
+                    <Badge tone="netral">{namaPeran[u.peran as Peran]}</Badge>
+                    {!u.aktif && <Badge tone="aksen">Belum aktif</Badge>}
+                    {u.boleh_sahkan_rab && <Badge tone="hijau">Pengesah RAB</Badge>}
                   </p>
-                  <p className="truncate text-sm text-beton-500">{u.email} · terdaftar {tanggal(u.dibuat)}</p>
-                  <p className="mt-1 flex flex-wrap gap-1 text-xs">
+                  <p className="truncate text-sm text-beton-500">{u.email} · terdaftar {tanggal(u.dibuat)}{u.jabatan ? ` · ${u.jabatan}` : ""}</p>
+                  <div className="mt-1.5 flex flex-wrap gap-1 text-xs">
                     {g.length ? g.map((x) => <Link key={x.id} href={`/app/gedung/${x.id}?tab=penugasan`}><Badge>{x.nama_gedung}</Badge></Link>) : u.peran !== "admin" && <span className="text-beton-400">Belum ada penugasan gedung</span>}
-                  </p>
-                </div>
-                <Select name="peran" defaultValue={u.peran}>{(Object.keys(namaPeran) as Peran[]).map((p) => <option key={p} value={p}>{namaPeran[p]}</option>)}</Select>
-                <div className="grid gap-2">
-                  <Input name="jabatan" defaultValue={u.jabatan ?? ""} placeholder="Jabatan" />
-                  <div className="flex flex-wrap gap-4 text-sm">
-                    <label className="flex items-center gap-2"><input type="checkbox" name="aktif" defaultChecked={u.aktif} className="size-4 accent-biru-700" /> Aktif</label>
-                    <label className="flex items-center gap-2"><input type="checkbox" name="boleh_sahkan_rab" defaultChecked={u.boleh_sahkan_rab} className="size-4 accent-aksen-600" /> Berwenang mengesahkan RAB</label>
                   </div>
                 </div>
-                <Submit size="sm">Simpan</Submit>
-              </ActionForm>
+                <Modal size="sm" btnSize="sm" variant="outline" trigger={<><Pencil className="size-3.5" /> Ubah</>} title={u.nama || u.email} desc={u.email}>
+                  <ActionForm action={ubahPengguna} className="space-y-4">
+                    <input type="hidden" name="id" value={u.id} />
+                    <Field label="Peran"><Select name="peran" defaultValue={u.peran}>{(Object.keys(namaPeran) as Peran[]).map((p) => <option key={p} value={p}>{namaPeran[p]}</option>)}</Select></Field>
+                    <Field label="Jabatan"><Input name="jabatan" defaultValue={u.jabatan ?? ""} /></Field>
+                    <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="aktif" defaultChecked={u.aktif} className="size-4 accent-biru-700" /> Akun aktif</label>
+                    <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="boleh_sahkan_rab" defaultChecked={u.boleh_sahkan_rab} className="size-4 accent-aksen-600" /> Berwenang mengesahkan RAB</label>
+                    <Submit className="w-full">Simpan</Submit>
+                  </ActionForm>
+                </Modal>
+              </div>
             </Card>
           );
         })}

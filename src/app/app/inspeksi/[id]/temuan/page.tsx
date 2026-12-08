@@ -1,5 +1,6 @@
+import { Modal } from "@/components/modal";
 import Link from "next/link";
-import { AlertTriangle, Camera } from "lucide-react";
+import { AlertTriangle, Camera, Plus } from "lucide-react";
 import { wajib } from "@/lib/auth";
 import { Badge, Card, CardHeader, Empty, Table, Td, Th, toneStatus, toneTingkat } from "@/components/ui";
 import { label, persen } from "@/lib/format";
@@ -21,9 +22,23 @@ export default async function DaftarTemuan({ params, searchParams }: { params: P
   (rencana.data ?? []).forEach((r) => { if (!rp.has(r.id_temuan)) rp.set(r.id_temuan, r); });
   const t = temuan.data ?? [];
   return (
-    <div className="grid gap-6 xl:grid-cols-[1fr_380px]">
-      <Card className="min-w-0">
-        <CardHeader title="Daftar temuan kerusakan" desc="Satu hasil pemeriksaan rusak dapat memiliki lebih dari satu temuan." />
+      <Card>
+        <CardHeader
+          title="Daftar temuan kerusakan"
+          desc="Satu hasil pemeriksaan rusak dapat memiliki lebih dari satu temuan."
+          action={
+            <Modal key={sp.hasil ?? ""} defaultOpen={!!sp.hasil} variant="aksen" trigger={<><Plus className="size-4" /> Catat temuan</>} title="Catat temuan baru">
+              <FormTemuan
+                idInspeksi={Number(id)}
+                hasilAwal={sp.hasil ? Number(sp.hasil) : undefined}
+                hasil={(hasil.data ?? []).map((h) => ({ id: h.id, id_komponen: h.id_komponen, label: `${h.kode_area}${h.kode_ruang ? `/${h.kode_ruang}` : ""} · ${h.nama_komponen}` }))}
+                jenis={jenis.data ?? []}
+                tingkat={(tingkat.data ?? []) as never}
+                komponen={komponen.data ?? []}
+              />
+            </Modal>
+          }
+        />
         {t.length ? (
           <Table>
             <thead><tr><Th>Kode</Th><Th>Lokasi · komponen</Th><Th>Jenis</Th><Th>Tingkat</Th><Th className="text-right">% rusak</Th><Th>Cakupan</Th><Th>Rencana</Th></tr></thead>
@@ -49,17 +64,5 @@ export default async function DaftarTemuan({ params, searchParams }: { params: P
           </Table>
         ) : <Empty icon={<AlertTriangle />} title="Belum ada temuan" desc="Catat temuan untuk setiap komponen berstatus rusak." />}
       </Card>
-      <Card>
-        <CardHeader title="Catat temuan baru" />
-        <FormTemuan
-          idInspeksi={Number(id)}
-          hasilAwal={sp.hasil ? Number(sp.hasil) : undefined}
-          hasil={(hasil.data ?? []).map((h) => ({ id: h.id, id_komponen: h.id_komponen, label: `${h.kode_area}${h.kode_ruang ? `/${h.kode_ruang}` : ""} · ${h.nama_komponen}` }))}
-          jenis={jenis.data ?? []}
-          tingkat={(tingkat.data ?? []) as never}
-          komponen={komponen.data ?? []}
-        />
-      </Card>
-    </div>
   );
 }

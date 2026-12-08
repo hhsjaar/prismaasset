@@ -1,3 +1,5 @@
+import { Pencil, Plus, ShieldCheck } from "lucide-react";
+import { Modal } from "@/components/modal";
 import Link from "next/link";
 import { Scale } from "lucide-react";
 import { wajib } from "@/lib/auth";
@@ -32,7 +34,19 @@ export default async function AHP({ searchParams }: { searchParams: Promise<{ ta
       ]} />
 
       {tab === "model" && (
-        <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
+        <div className="space-y-4">
+          {admin && (
+            <div className="flex justify-end">
+              <Modal variant="aksen" trigger={<><Plus className="size-4" /> Model baru</>} title="Model baru" desc="Model tervalidasi tidak dapat diubah; perubahan dibuat sebagai versi baru.">
+                <ActionForm action={buatModel} className="space-y-3">
+                  <Field label="Nama model"><Input name="nama_model" defaultValue="Model Prioritas Penanganan Kerusakan" /></Field>
+                  <Field label="Tujuan"><Textarea name="tujuan" defaultValue="Menentukan prioritas penanganan temuan kerusakan komponen arsitektural bangunan gedung." /></Field>
+                  <Field label="Salin penilaian dari"><Select name="salin_dari" defaultValue=""><option value="">— kosong —</option>{model.data?.map((m) => <option key={m.id} value={m.id}>{m.nama_model} v{m.versi}</option>)}</Select></Field>
+                  <Submit className="w-full">Buat model</Submit>
+                </ActionForm>
+              </Modal>
+            </div>
+          )}
           <div className="space-y-4">
             {(model.data ?? []).length === 0 && <Card><Empty icon={<Scale />} title="Belum ada model AHP" desc="Admin membuat model, mencatat penilaian pakar, lalu memvalidasinya." /></Card>}
             {(model.data ?? []).map((m) => {
@@ -65,17 +79,6 @@ export default async function AHP({ searchParams }: { searchParams: Promise<{ ta
               );
             })}
           </div>
-          {admin && (
-            <Card>
-              <CardHeader title="Model baru" desc="Model tervalidasi tidak dapat diubah; perubahan dibuat sebagai versi baru." />
-              <ActionForm action={buatModel} className="space-y-3 p-5">
-                <Field label="Nama model"><Input name="nama_model" defaultValue="Model Prioritas Penanganan Kerusakan" /></Field>
-                <Field label="Tujuan"><Textarea name="tujuan" defaultValue="Menentukan prioritas penanganan temuan kerusakan komponen arsitektural bangunan gedung." /></Field>
-                <Field label="Salin penilaian dari"><Select name="salin_dari" defaultValue=""><option value="">— kosong —</option>{model.data?.map((m) => <option key={m.id} value={m.id}>{m.nama_model} v{m.versi}</option>)}</Select></Field>
-                <Submit className="w-full">Buat model</Submit>
-              </ActionForm>
-            </Card>
-          )}
         </div>
       )}
 
@@ -90,40 +93,41 @@ export default async function AHP({ searchParams }: { searchParams: Promise<{ ta
                   title={<span className="flex items-center gap-2"><Badge tone="biru">{k.kode}</Badge> {k.nama} {k.terkunci && <Badge tone="aksen">Terkunci</Badge>}</span>}
                   action={v[0] ? <Badge tone={toneStatus(v[0].status)}>Validasi: {label(v[0].status)} · {(v[0].pakar_validasi as unknown as { nama: string })?.nama}</Badge> : <Badge tone="aksen">Belum divalidasi pakar</Badge>}
                 />
-                <div className="grid gap-5 p-5 lg:grid-cols-2">
-                  {admin && !k.terkunci ? (
-                    <ActionForm action={ubahKriteria} className="space-y-3">
-                      <input type="hidden" name="id" value={k.id} />
-                      <Field label="Nama"><Input name="nama" defaultValue={k.nama} /></Field>
-                      <Field label="Definisi operasional"><Textarea name="definisi_operasional" defaultValue={k.definisi_operasional ?? ""} /></Field>
-                      <Field label="Indikator"><Textarea name="indikator" rows={2} defaultValue={k.indikator ?? ""} /></Field>
-                      <Field label="Arah preferensi"><Textarea name="arah_preferensi" rows={2} defaultValue={k.arah_preferensi ?? ""} /></Field>
-                      <Submit size="sm">Simpan</Submit>
-                    </ActionForm>
-                  ) : (
-                    <div className="space-y-2 text-sm">
-                      <p><b>Definisi:</b> {k.definisi_operasional}</p>
-                      <p><b>Indikator:</b> {k.indikator}</p>
-                      <p><b>Arah preferensi:</b> {k.arah_preferensi}</p>
+                <div className="space-y-3 p-5 text-sm">
+                  <p><b>Definisi:</b> {k.definisi_operasional}</p>
+                  <p><b>Indikator:</b> {k.indikator}</p>
+                  <p><b>Arah preferensi:</b> {k.arah_preferensi}</p>
+                  {v.length > 0 && (
+                    <ul className="space-y-1 text-xs text-beton-600">
+                      {v.map((x) => <li key={x.id}>{tanggal(x.tanggal)} · {(x.pakar_validasi as unknown as { nama: string })?.nama} · <b>{label(x.status)}</b>{x.catatan ? ` — ${x.catatan}` : ""}</li>)}
+                    </ul>
+                  )}
+                  {admin && (
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      {!k.terkunci && (
+                        <Modal btnSize="sm" variant="outline" trigger={<><Pencil className="size-3.5" /> Ubah kriteria</>} title={`Ubah kriteria ${k.kode}`}>
+                          <ActionForm action={ubahKriteria} className="space-y-3">
+                            <input type="hidden" name="id" value={k.id} />
+                            <Field label="Nama"><Input name="nama" defaultValue={k.nama} /></Field>
+                            <Field label="Definisi operasional"><Textarea name="definisi_operasional" defaultValue={k.definisi_operasional ?? ""} /></Field>
+                            <Field label="Indikator"><Textarea name="indikator" rows={2} defaultValue={k.indikator ?? ""} /></Field>
+                            <Field label="Arah preferensi"><Textarea name="arah_preferensi" rows={2} defaultValue={k.arah_preferensi ?? ""} /></Field>
+                            <Submit className="w-full">Simpan</Submit>
+                          </ActionForm>
+                        </Modal>
+                      )}
+                      <Modal btnSize="sm" variant="outline" trigger={<><ShieldCheck className="size-3.5" /> Validasi pakar</>} title={`Validasi pakar · ${k.nama}`}>
+                        <ActionForm action={validasiKriteria} className="grid gap-3 sm:grid-cols-2">
+                          <input type="hidden" name="id_kriteria" value={k.id} />
+                          <Field label="Pakar"><Select name="id_pakar" required>{pakar.data?.map((p) => <option key={p.id} value={p.id}>{p.nama}</option>)}</Select></Field>
+                          <Field label="Hasil"><Select name="status"><option value="disetujui">Disetujui</option><option value="perlu_revisi">Perlu revisi</option><option value="tidak_disetujui">Tidak disetujui</option></Select></Field>
+                          <Field label="Tanggal"><Input type="date" name="tanggal" defaultValue={new Date().toISOString().slice(0, 10)} /></Field>
+                          <Field label="Catatan"><Input name="catatan" /></Field>
+                          <div className="sm:col-span-2"><Submit className="w-full">Catat validasi pakar</Submit></div>
+                        </ActionForm>
+                      </Modal>
                     </div>
                   )}
-                  <div className="space-y-3">
-                    {admin && (
-                      <ActionForm action={validasiKriteria} resetOnSuccess className="grid gap-3 rounded-lg bg-beton-50 p-3 sm:grid-cols-2">
-                        <input type="hidden" name="id_kriteria" value={k.id} />
-                        <Field label="Pakar"><Select name="id_pakar" required>{pakar.data?.map((p) => <option key={p.id} value={p.id}>{p.nama}</option>)}</Select></Field>
-                        <Field label="Hasil"><Select name="status"><option value="disetujui">Disetujui</option><option value="perlu_revisi">Perlu revisi</option><option value="tidak_disetujui">Tidak disetujui</option></Select></Field>
-                        <Field label="Tanggal"><Input type="date" name="tanggal" defaultValue={new Date().toISOString().slice(0, 10)} /></Field>
-                        <Field label="Catatan"><Input name="catatan" /></Field>
-                        <div className="sm:col-span-2"><Submit size="sm" variant="outline">Catat validasi pakar</Submit></div>
-                      </ActionForm>
-                    )}
-                    {v.length > 0 && (
-                      <ul className="space-y-1 text-xs text-beton-600">
-                        {v.map((x) => <li key={x.id}>{tanggal(x.tanggal)} · {(x.pakar_validasi as unknown as { nama: string })?.nama} · <b>{label(x.status)}</b>{x.catatan ? ` — ${x.catatan}` : ""}</li>)}
-                      </ul>
-                    )}
-                  </div>
                 </div>
               </Card>
             );
@@ -132,9 +136,23 @@ export default async function AHP({ searchParams }: { searchParams: Promise<{ ta
       )}
 
       {tab === "pakar" && (
-        <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
           <Card>
-            <CardHeader title="Pakar validasi" desc="Pakar tidak memiliki akun; hasil validasi dicatat oleh Admin (proposal Tabel 4.1)." />
+            <CardHeader
+              title="Pakar validasi"
+              desc="Pakar tidak memiliki akun; hasil validasi dicatat oleh Admin (proposal Tabel 4.1)."
+              action={admin && (
+                <Modal btnSize="sm" variant="aksen" trigger={<><Plus className="size-3.5" /> Tambah pakar</>} title="Tambah pakar">
+                  <ActionForm action={simpanPakar} className="space-y-3">
+                    <Field label="Nama" required><Input name="nama" required /></Field>
+                    <Field label="Jabatan"><Input name="jabatan" /></Field>
+                    <Field label="Instansi"><Input name="instansi" /></Field>
+                    <Field label="Kompetensi"><Input name="kompetensi" placeholder="Ahli bangunan gedung / perawatan" /></Field>
+                    <Field label="Pengalaman relevan"><Textarea name="pengalaman_relevan" rows={2} /></Field>
+                    <Submit className="w-full">Simpan</Submit>
+                  </ActionForm>
+                </Modal>
+              )}
+            />
             {pakar.data?.length ? (
               <Table>
                 <thead><tr><Th>Nama</Th><Th>Jabatan / instansi</Th><Th>Kompetensi</Th><Th>Pengalaman</Th></tr></thead>
@@ -146,20 +164,6 @@ export default async function AHP({ searchParams }: { searchParams: Promise<{ ta
               </Table>
             ) : <Empty title="Belum ada pakar" />}
           </Card>
-          {admin && (
-            <Card>
-              <CardHeader title="Tambah pakar" />
-              <ActionForm action={simpanPakar} resetOnSuccess className="space-y-3 p-5">
-                <Field label="Nama" required><Input name="nama" required /></Field>
-                <Field label="Jabatan"><Input name="jabatan" /></Field>
-                <Field label="Instansi"><Input name="instansi" /></Field>
-                <Field label="Kompetensi"><Input name="kompetensi" placeholder="Ahli bangunan gedung / perawatan" /></Field>
-                <Field label="Pengalaman relevan"><Textarea name="pengalaman_relevan" rows={2} /></Field>
-                <Submit className="w-full">Simpan</Submit>
-              </ActionForm>
-            </Card>
-          )}
-        </div>
       )}
     </>
   );

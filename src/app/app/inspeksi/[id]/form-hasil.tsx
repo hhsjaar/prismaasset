@@ -19,9 +19,9 @@ export function FormHasil({ idInspeksi, area, ruang, komponen }: { idInspeksi: n
   }, [komponen]);
   const toggle = (id: number) => setPilih((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
 
-  if (!area.length) return <p className="p-5 text-sm text-beton-500">Gedung belum memiliki area. Admin perlu menambahkan area pada data gedung.</p>;
+  if (!area.length) return <p className="text-sm text-beton-500">Gedung belum memiliki area. Admin perlu menambahkan area pada data gedung.</p>;
   return (
-    <ActionForm action={tambahHasil} onSuccess={() => setPilih(new Set())} className="space-y-4 p-5">
+    <ActionForm action={tambahHasil} onSuccess={() => setPilih(new Set())} className="space-y-4">
       <input type="hidden" name="id_inspeksi" value={idInspeksi} />
       <Field label="Area" required>
         <Select name="id_area" value={idArea} onChange={(e) => setIdArea(Number(e.target.value))}>

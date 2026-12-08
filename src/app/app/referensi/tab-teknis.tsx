@@ -1,3 +1,5 @@
+import { Pencil } from "lucide-react";
+import { Modal } from "@/components/modal";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { AlertTriangle } from "lucide-react";
 import { ActionForm, Submit } from "@/components/form";
@@ -72,17 +74,16 @@ export async function TabTingkat({ s, admin }: { s: SupabaseClient; admin: boole
               </div>
               <p className="mt-2 text-sm text-beton-600">{t.definisi_operasional}</p>
               {admin && t.kode !== "TR" && (
-                <details className="mt-2">
-                  <summary className="cursor-pointer text-xs font-semibold text-biru-700">Ubah</summary>
-                  <ActionForm action={ubahTingkat} className="mt-2 grid gap-3 sm:grid-cols-3">
+                <Modal btnSize="sm" variant="outline" className="mt-3" trigger={<><Pencil className="size-3.5" /> Ubah</>} title={`Ubah tingkat ${t.nama}`}>
+                  <ActionForm action={ubahTingkat} className="grid gap-3 sm:grid-cols-3">
                     <input type="hidden" name="id" value={t.id} />
                     <Field label="Batas bawah %"><Input name="batas_bawah" type="number" step="0.001" defaultValue={t.batas_bawah ?? ""} /></Field>
                     <Field label="Batas atas %"><Input name="batas_atas" type="number" step="0.001" defaultValue={t.batas_atas ?? ""} /></Field>
                     <Field label="Status"><Select name="status_validasi" defaultValue={t.status_validasi}>{["usulan", "perlu_revisi", "disetujui", "tidak_disetujui"].map((o) => <option key={o} value={o}>{label(o)}</option>)}</Select></Field>
                     <Field label="Definisi operasional" className="sm:col-span-3"><Textarea name="definisi_operasional" defaultValue={t.definisi_operasional ?? ""} /></Field>
-                    <div><Submit size="sm">Simpan</Submit></div>
+                    <div className="sm:col-span-3"><Submit className="w-full">Simpan</Submit></div>
                   </ActionForm>
-                </details>
+                </Modal>
               )}
             </div>
           ))}
@@ -94,13 +95,18 @@ export async function TabTingkat({ s, admin }: { s: SupabaseClient; admin: boole
           {(batas ?? []).map((b) => (
             <div key={b.id} className="flex items-center justify-between gap-3 px-5 py-3">
               <span className="font-medium">{(b.tingkat_kerusakan as unknown as { nama: string })?.nama}</span>
-              {admin ? (
-                <ActionForm action={ubahBatasBiaya} hideMessage className="flex items-center gap-1">
-                  <input type="hidden" name="id" value={b.id} />
-                  <Input name="persen_maksimum" type="number" step="0.01" defaultValue={b.persen_maksimum} className="h-8 w-20 py-0" /><span className="text-sm">%</span>
-                  <Submit size="sm" variant="outline">OK</Submit>
-                </ActionForm>
-              ) : <b className="tabular">{b.persen_maksimum}%</b>}
+              <span className="flex items-center gap-2">
+                <b className="tabular">{b.persen_maksimum}%</b>
+                {admin && (
+                  <Modal size="sm" btnSize="sm" variant="ghost" label="Ubah batas biaya" trigger={<Pencil className="size-3.5" />} title="Ubah batas biaya" desc={(b.tingkat_kerusakan as unknown as { nama: string })?.nama}>
+                    <ActionForm action={ubahBatasBiaya} className="space-y-3">
+                      <input type="hidden" name="id" value={b.id} />
+                      <Field label="Persen maksimum terhadap HSBGN" required><Input name="persen_maksimum" type="number" step="0.01" defaultValue={b.persen_maksimum} required /></Field>
+                      <Submit className="w-full">Simpan</Submit>
+                    </ActionForm>
+                  </Modal>
+                )}
+              </span>
             </div>
           ))}
         </div>

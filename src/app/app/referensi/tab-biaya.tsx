@@ -1,3 +1,5 @@
+import { Pencil, Plus } from "lucide-react";
+import { Modal } from "@/components/modal";
 import Link from "next/link";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { hargaItems } from "@/lib/harga";
@@ -103,13 +105,18 @@ export async function TabHarga({ s, admin, q, jenis, hal }: { s: SupabaseClient;
                 <Td className="max-w-md whitespace-normal">{r.nama}{r.spesifikasi && <span className="block text-xs text-aksen-700">{r.spesifikasi}</span>}</Td>
                 <Td>{r.jenis}</Td><Td>{r.satuan}</Td>
                 <Td className="tabular text-right">
-                  {admin && aktif ? (
-                    <ActionForm action={ubahHargaDasar} hideMessage className="flex justify-end gap-1">
-                      <input type="hidden" name="id_periode" value={aktif.id} /><input type="hidden" name="kode_sd" value={r.kode_sd} /><input type="hidden" name="sumber" value={h?.sumber ?? "lainnya"} />
-                      <Input name="harga" type="number" step="0.01" min={0} defaultValue={h?.harga ?? ""} placeholder="—" className="h-8 w-32 py-0 text-right" />
-                      <Submit size="sm" variant="ghost">✓</Submit>
-                    </ActionForm>
-                  ) : h ? rupiah(h.harga, 2) : <Badge tone="merah">belum ada</Badge>}
+                  <span className="inline-flex items-center justify-end gap-2">
+                    {h ? rupiah(h.harga, 2) : <Badge tone="merah">belum ada</Badge>}
+                    {admin && aktif && (
+                      <Modal size="sm" btnSize="sm" variant="ghost" label={`Ubah harga ${r.nama}`} trigger={<Pencil className="size-3.5" />} title="Ubah harga dasar" desc={`${r.kode_sd} · ${r.nama} (${r.satuan})`}>
+                        <ActionForm action={ubahHargaDasar} className="space-y-3">
+                          <input type="hidden" name="id_periode" value={aktif.id} /><input type="hidden" name="kode_sd" value={r.kode_sd} /><input type="hidden" name="sumber" value={h?.sumber ?? "lainnya"} />
+                          <Field label="Harga (tanpa PPN)" required><Input name="harga" type="number" step="0.01" min={0} defaultValue={h?.harga ?? ""} required /></Field>
+                          <Submit className="w-full">Simpan</Submit>
+                        </ActionForm>
+                      </Modal>
+                    )}
+                  </span>
                 </Td>
                 <Td className="text-xs">{h ? label(h.sumber) : "—"}{h?.keterangan && <span className="block text-beton-500">{h.keterangan}</span>}</Td>
               </tr>
@@ -140,16 +147,19 @@ export async function TabPeriode({ s, admin }: { s: SupabaseClient; admin: boole
             <div key={p.id} className="space-y-2 p-5 text-sm">
               <p className="flex flex-wrap items-center gap-2 font-semibold">{p.nama_periode} <Badge tone={toneStatus(p.status)}>{label(p.status)}</Badge></p>
               <p className="text-xs text-beton-600">{p.dasar_hukum} · {tanggal(p.berlaku_mulai)} – {tanggal(p.berlaku_sampai)} · {p.lokasi}</p>
-              {admin ? (
-                <ActionForm action={ubahPeriode} className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+              <p>PPN {p.tarif_ppn}% × DPP {p.dpp_faktor} · BU {p.biaya_umum_keuntungan}%</p>
+              {admin && (
+                <Modal size="sm" btnSize="sm" variant="outline" trigger={<><Pencil className="size-3.5" /> Ubah</>} title="Ubah periode harga" desc={p.nama_periode}>
+                <ActionForm action={ubahPeriode} className="grid grid-cols-2 gap-3">
                   <input type="hidden" name="id" value={p.id} />
                   <Field label="PPN %"><Input name="tarif_ppn" type="number" step="0.01" defaultValue={p.tarif_ppn} /></Field>
                   <Field label="Faktor DPP"><Input name="dpp_faktor" type="number" step="0.000001" defaultValue={p.dpp_faktor} /></Field>
                   <Field label="BU %" hint="maks 15"><Input name="biaya_umum_keuntungan" type="number" step="0.01" max={15} defaultValue={p.biaya_umum_keuntungan} /></Field>
                   <Field label="Status"><Select name="status" defaultValue={p.status}><option value="draft">Draft</option><option value="aktif">Aktif</option><option value="arsip">Arsip</option></Select></Field>
-                  <div className="flex items-end"><Submit size="sm">Simpan</Submit></div>
+                  <div className="col-span-2"><Submit className="w-full">Simpan</Submit></div>
                 </ActionForm>
-              ) : <p>PPN {p.tarif_ppn}% × DPP {p.dpp_faktor} · BU {p.biaya_umum_keuntungan}%</p>}
+                </Modal>
+              )}
             </div>
           ))}
         </div>
@@ -163,13 +173,18 @@ export async function TabPeriode({ s, admin }: { s: SupabaseClient; admin: boole
               <tr key={h.id}>
                 <Td>{label(h.klasifikasi_gedung)}</Td>
                 <Td className="tabular text-right">
-                  {admin ? (
-                    <ActionForm action={ubahHsbgn} hideMessage className="flex justify-end gap-1">
-                      <input type="hidden" name="id" value={h.id} />
-                      <Input name="harga_per_m2" type="number" defaultValue={h.harga_per_m2} className="h-8 w-32 py-0 text-right" />
-                      <Submit size="sm" variant="ghost">✓</Submit>
-                    </ActionForm>
-                  ) : rupiah(h.harga_per_m2)}
+                  <span className="inline-flex items-center justify-end gap-2">
+                    {rupiah(h.harga_per_m2)}
+                    {admin && (
+                      <Modal size="sm" btnSize="sm" variant="ghost" label={`Ubah HSBGN ${label(h.klasifikasi_gedung)}`} trigger={<Pencil className="size-3.5" />} title="Ubah HSBGN per m²" desc={label(h.klasifikasi_gedung)}>
+                        <ActionForm action={ubahHsbgn} className="space-y-3">
+                          <input type="hidden" name="id" value={h.id} />
+                          <Field label="Harga per m²" required><Input name="harga_per_m2" type="number" defaultValue={h.harga_per_m2} required /></Field>
+                          <Submit className="w-full">Simpan</Submit>
+                        </ActionForm>
+                      </Modal>
+                    )}
+                  </span>
                 </Td>
                 <Td><StatusValidasi tabel="hsbgn" id={h.id} status={h.status_validasi} admin={admin} /></Td>
               </tr>
@@ -191,8 +206,26 @@ export async function TabSurvei({ s, admin, peran }: { s: SupabaseClient; admin:
   const perlu = (kosong ?? []).filter((k) => !(k.harga_dasar as { id_periode: number }[]).some((h) => h.id_periode === aktif?.id));
   const bisa = peran === "admin" || peran === "user";
   return (
-    <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
       <div className="space-y-4">
+        {bisa && aktif && (
+          <div className="flex justify-end">
+            <Modal variant="aksen" trigger={<><Plus className="size-4" /> Survei baru</>} title="Survei baru">
+              <ActionForm action={buatSurvei} className="space-y-3">
+                <input type="hidden" name="id_periode" value={aktif.id} />
+                <Field label="Sumber daya" required>
+                  <Select name="kode_sd" required defaultValue={perlu[0]?.kode_sd}>
+                    {perlu.length > 0 && <optgroup label="Perlu survei">{perlu.map((p) => <option key={p.kode_sd} value={p.kode_sd}>{p.nama} ({p.satuan})</option>)}</optgroup>}
+                    <optgroup label="Semua">{(semuaSd ?? []).map((p) => <option key={p.kode_sd} value={p.kode_sd}>{p.kode_sd} · {p.nama} ({p.satuan})</option>)}</optgroup>
+                  </Select>
+                </Field>
+                <Field label="Spesifikasi"><Input name="spesifikasi" /></Field>
+                <Field label="Lokasi survei"><Input name="lokasi" defaultValue="Kota Semarang" /></Field>
+                <Field label="Tanggal"><Input name="tanggal" type="date" defaultValue={new Date().toISOString().slice(0, 10)} /></Field>
+                <Submit className="w-full">Buat survei</Submit>
+              </ActionForm>
+            </Modal>
+          </div>
+        )}
         {perlu.length > 0 && (
           <Alert tone="aksen" title="Sumber daya tanpa harga dasar (perlu survei pasar)">
             {perlu.map((p) => `${p.nama} (${p.satuan})`).join(" · ")}
@@ -217,8 +250,9 @@ export async function TabSurvei({ s, admin, peran }: { s: SupabaseClient; admin:
                 </Table>
               )}
               {sv.status === "draft" && bisa && (
-                <div className="grid gap-4 border-t border-beton-100 p-5 lg:grid-cols-2">
-                  <ActionForm action={tambahVendor} resetOnSuccess className="grid grid-cols-2 gap-2">
+                <div className="flex flex-wrap items-start gap-3 border-t border-beton-100 p-5">
+                  <Modal btnSize="sm" variant="outline" trigger={<><Plus className="size-3.5" /> Tambah vendor</>} title="Tambah penawaran vendor" desc={sd?.nama}>
+                  <ActionForm action={tambahVendor} className="grid grid-cols-2 gap-3">
                     <input type="hidden" name="id_survei" value={sv.id} />
                     <Field label="Vendor" className="col-span-2"><Input name="nama_vendor" required /></Field>
                     <Field label="Harga"><Input name="harga_penawaran" type="number" step="0.01" required /></Field>
@@ -226,8 +260,9 @@ export async function TabSurvei({ s, admin, peran }: { s: SupabaseClient; admin:
                     <Field label="Faktor konversi" hint="satuan vendor → satuan acuan"><Input name="faktor_konversi" type="number" step="0.0001" defaultValue={1} /></Field>
                     <Field label="Kontak"><Input name="kontak" /></Field>
                     <label className="col-span-2 flex items-center gap-2 text-sm"><input type="checkbox" name="termasuk_ppn" className="size-4" /> Harga termasuk PPN</label>
-                    <div className="col-span-2"><Submit size="sm" variant="outline">Tambah vendor</Submit></div>
+                    <div className="col-span-2"><Submit className="w-full">Tambah vendor</Submit></div>
                   </ActionForm>
+                  </Modal>
                   {admin && (
                     <ActionForm action={terapkanSurvei} className="space-y-2">
                       <input type="hidden" name="id_survei" value={sv.id} />
@@ -242,25 +277,6 @@ export async function TabSurvei({ s, admin, peran }: { s: SupabaseClient; admin:
           );
         })}
       </div>
-      {bisa && aktif && (
-        <Card>
-          <CardHeader title="Survei baru" />
-          <ActionForm action={buatSurvei} resetOnSuccess className="space-y-3 p-5">
-            <input type="hidden" name="id_periode" value={aktif.id} />
-            <Field label="Sumber daya" required>
-              <Select name="kode_sd" required defaultValue={perlu[0]?.kode_sd}>
-                {perlu.length > 0 && <optgroup label="Perlu survei">{perlu.map((p) => <option key={p.kode_sd} value={p.kode_sd}>{p.nama} ({p.satuan})</option>)}</optgroup>}
-                <optgroup label="Semua">{(semuaSd ?? []).map((p) => <option key={p.kode_sd} value={p.kode_sd}>{p.kode_sd} · {p.nama} ({p.satuan})</option>)}</optgroup>
-              </Select>
-            </Field>
-            <Field label="Spesifikasi"><Input name="spesifikasi" /></Field>
-            <Field label="Lokasi survei"><Input name="lokasi" defaultValue="Kota Semarang" /></Field>
-            <Field label="Tanggal"><Input name="tanggal" type="date" defaultValue={new Date().toISOString().slice(0, 10)} /></Field>
-            <Submit className="w-full">Buat survei</Submit>
-          </ActionForm>
-        </Card>
-      )}
-    </div>
   );
 }
 

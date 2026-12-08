@@ -27,9 +27,9 @@ export function FormTemuan({ idInspeksi, hasil, jenis, tingkat, komponen, hasilA
   const [idTingkat, setIdTingkat] = useState<string>("");
   const tingkatTerpilih = idTingkat || String(tingkat.find((t) => t.kode === saran)?.id ?? "");
 
-  if (!hasil.length) return <div className="p-5"><Alert tone="biru">Belum ada komponen berstatus <b>rusak</b>. Ubah status pada tab Pemeriksaan terlebih dahulu.</Alert></div>;
+  if (!hasil.length) return <div><Alert tone="biru">Belum ada komponen berstatus <b>rusak</b>. Ubah status pada tab Pemeriksaan terlebih dahulu.</Alert></div>;
   return (
-    <ActionForm action={tambahTemuan} className="space-y-4 p-5">
+    <ActionForm action={tambahTemuan} className="space-y-4">
       <input type="hidden" name="id_inspeksi" value={idInspeksi} />
       <Field label="Lokasi & komponen (hasil pemeriksaan rusak)" required>
         <Select name="id_hasil" value={idHasil} onChange={(e) => { setIdHasil(Number(e.target.value)); setIdJenis(0); }}>

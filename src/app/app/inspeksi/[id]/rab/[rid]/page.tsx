@@ -1,3 +1,4 @@
+import { Modal } from "@/components/modal";
 import { notFound } from "next/navigation";
 import { Lock, Printer, RefreshCw, Send, Trash2 } from "lucide-react";
 import { wajib } from "@/lib/auth";
@@ -38,6 +39,15 @@ export default async function DetailRAB({ params }: { params: Promise<{ id: stri
               <Submit variant="aksen" confirm="Finalkan RAB? Snapshot tidak dapat diubah lagi."><Lock className="size-4" /> Finalkan</Submit>
             </ActionForm>
           )}
+          {rab.status === "final" && (
+            <Modal size="sm" trigger={<><RefreshCw className="size-4" /> Buat revisi</>} title="Revisi RAB" desc="Membuat versi baru dari data QTO & harga terkini.">
+              <ActionForm action={susunRAB} className="space-y-3">
+                <input type="hidden" name="id_inspeksi" value={id} /><input type="hidden" name="revisi_dari_id" value={rab.id} />
+                <Field label="Alasan revisi" required><Input name="catatan_revisi" required /></Field>
+                <Submit className="w-full">Buat revisi</Submit>
+              </ActionForm>
+            </Modal>
+          )}
           {rab.status !== "final" && (
             <ActionForm action={hapusRAB} hideMessage>
               <input type="hidden" name="id" value={rab.id} /><input type="hidden" name="id_inspeksi" value={id} />
@@ -63,16 +73,6 @@ export default async function DetailRAB({ params }: { params: Promise<{ id: stri
               ]} />
             </div>
           </Card>
-          {rab.status === "final" && (
-            <Card>
-              <CardHeader title="Revisi" desc="Membuat versi baru dari data QTO & harga terkini." />
-              <ActionForm action={susunRAB} className="space-y-3 p-5">
-                <input type="hidden" name="id_inspeksi" value={id} /><input type="hidden" name="revisi_dari_id" value={rab.id} />
-                <Field label="Alasan revisi" required><Input name="catatan_revisi" required /></Field>
-                <Submit variant="outline" className="w-full"><RefreshCw className="size-4" /> Buat revisi</Submit>
-              </ActionForm>
-            </Card>
-          )}
         </div>
       </div>
     </div>

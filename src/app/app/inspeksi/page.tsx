@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { ClipboardList, Plus } from "lucide-react";
+import { ClipboardList } from "lucide-react";
 import { wajib } from "@/lib/auth";
-import { Badge, Card, Empty, LinkButton, PageHeader, Select, Table, Td, Th, btn, toneStatus } from "@/components/ui";
+import { Badge, Card, Empty, PageHeader, Select, Table, Td, Th, btn, toneStatus } from "@/components/ui";
 import { label, tanggal } from "@/lib/format";
+import { ModalInspeksiBaru } from "./form-inspeksi";
 
 export const metadata = { title: "Inspeksi" };
 
@@ -24,7 +25,7 @@ export default async function InspeksiList({ searchParams }: { searchParams: Pro
       <PageHeader
         title="Inspeksi"
         desc={profil.peran === "teknisi" ? "Inspeksi yang ditugaskan kepada Anda." : "Kegiatan pemeriksaan kondisi komponen arsitektural per gedung."}
-        action={profil.peran !== "teknisi" && <LinkButton href="/app/inspeksi/baru" variant="aksen"><Plus className="size-4" /> Inspeksi baru</LinkButton>}
+        action={profil.peran !== "teknisi" && <ModalInspeksiBaru s={supabase} />}
       />
       <form className="mb-4 flex flex-wrap gap-2">
         <Select name="gedung" defaultValue={sp.gedung ?? ""} className="w-auto min-w-48">
