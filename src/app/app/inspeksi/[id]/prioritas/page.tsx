@@ -20,7 +20,8 @@ export default async function Prioritas({ params, searchParams }: { params: Prom
     supabase.from("pakar_validasi").select("id,nama").order("nama"),
     supabase.from("v_temuan").select("id,kode,nama_jenis,nama_komponen,nama_area,nama_ruang,kode_tingkat,nama_tingkat,persentase_kerusakan,status_cakupan").eq("id_inspeksi", id).order("id"),
   ]);
-  const sesiId = Number(sp.sesi ?? sesiList?.[0]?.id ?? 0);
+  // alamat bisa masih menunjuk sesi yang sudah dihapus, jadi hanya pakai sesi yang memang ada
+  const sesiId: number = (sesiList?.find((s) => s.id === Number(sp.sesi)) ?? sesiList?.[0])?.id ?? 0;
   const r = sesiId ? await hitungSesi(supabase, sesiId) : null;
   const { data: altRows } = sesiId ? await supabase.from("ahp_sesi_alternatif").select("*").eq("id_sesi", sesiId).order("urutan_alternatif") : { data: [] as never[] };
   const t = (tid: number) => temuan?.find((x) => x.id === tid);
@@ -158,6 +159,18 @@ export default async function Prioritas({ params, searchParams }: { params: Prom
                   />
                 )}
               </div>
+            </Card>
+          )}
+
+          {r.altIds.length < 2 && (
+            <Card>
+              <CardHeader
+                title="Perbandingan temuan belum bisa diisi"
+                desc={`Perbandingan butuh minimal 2 temuan, sesi ini hanya memuat ${r.altIds.length}.`}
+              />
+              <p className="p-5 text-sm text-beton-700">
+                Tambahkan temuan di tab <Link href={`/app/inspeksi/${id}/temuan`} className="font-semibold text-zaitun-700 hover:underline">Temuan &amp; rencana</Link>, lalu klik <b>Buat sesi baru</b>. Temuan yang ditambahkan setelah sesi dibuat tidak masuk ke sesi lama. Jika ada temuan yang dikecualikan, klik <b>Ikutkan</b> pada daftar di atas.
+              </p>
             </Card>
           )}
 
