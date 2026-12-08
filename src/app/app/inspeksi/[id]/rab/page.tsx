@@ -6,7 +6,8 @@ import { Calculator, FileSpreadsheet } from "lucide-react";
 import { wajib } from "@/lib/auth";
 import { ActionForm, Submit } from "@/components/form";
 import { Alert, Badge, Card, CardHeader, Empty, Field, Select, Table, Td, Th, toneStatus } from "@/components/ui";
-import { label, persen, rupiah, waktu } from "@/lib/format";
+import { angka, label, persen, rupiah, waktu } from "@/lib/format";
+import { susunQTO } from "../../actions";
 import { susunRAB } from "./actions";
 
 export default async function DaftarRAB({ params }: { params: Promise<{ id: string }> }) {
@@ -14,14 +15,62 @@ export default async function DaftarRAB({ params }: { params: Promise<{ id: stri
   const { supabase } = await wajib(["admin", "user"]);
   const [{ data: rab }, { data: qto }, { data: temuan }, { data: sesi }] = await Promise.all([
     supabase.from("rab").select("*, pembuat:pengguna!rab_id_pembuat_fkey(nama)").eq("id_inspeksi", id).order("versi", { ascending: false }),
-    supabase.from("v_qto_item").select("id,id_temuan,volume").eq("id_inspeksi", id),
-    supabase.from("v_temuan").select("id,status_cakupan").eq("id_inspeksi", id),
+    supabase.from("v_qto_item").select("id,id_temuan,id_rencana,kode_item,uraian,satuan,volume").eq("id_inspeksi", id).order("id"),
+    supabase.from("v_temuan").select("id,kode,nama_jenis,nama_komponen,status_cakupan").eq("id_inspeksi", id).order("id"),
     supabase.from("ahp_sesi").select("id,status,versi_sesi").eq("id_inspeksi", id).in("status", ["final", "dihitung"]).order("versi_sesi", { ascending: false }).limit(1),
   ]);
   const dalam = (temuan ?? []).filter((t) => t.status_cakupan === "dalam_cakupan");
-  const adaQto = new Set((qto ?? []).map((q) => q.id_temuan));
-  const tanpaQto = dalam.filter((t) => !adaQto.has(t.id)).length;
+  const { data: rp } = dalam.length
+    ? await supabase.from("rencana_penanganan").select("id,id_temuan,kode_metode,versi").in("id_temuan", dalam.map((t) => t.id)).order("versi", { ascending: false })
+    : { data: [] as { id: number; id_temuan: number; kode_metode: string | null; versi: number }[] };
+  // sama seperti penyusunan RAB: hanya QTO dari versi rencana terbaru tiap temuan
+  const daftar = (temuan ?? []).map((t) => {
+    const rencana = rp?.find((r) => r.id_temuan === t.id);
+    return { t, rencana, baris: (qto ?? []).filter((q) => q.id_rencana === rencana?.id) };
+  });
+  const barisQto = daftar.reduce((n, d) => n + d.baris.length, 0);
+  const tanpaQto = daftar.filter((d) => d.t.status_cakupan === "dalam_cakupan" && !d.baris.length).length;
   return (
+    <div className="space-y-6">
+      <Card>
+        <CardHeader title="Quantity take-off (QTO)" desc="Volume pekerjaan tiap temuan, dari versi rencana penanganan terbaru. Q = dimensi rusak × faktor." />
+        {daftar.length ? (
+          <div className="divide-y divide-beton-100">
+            {daftar.map(({ t, rencana, baris }) => (
+              <div key={t.id} className="px-5 py-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-sm">
+                    <Link href={`/app/inspeksi/${id}/temuan/${t.id}`} className="font-semibold text-zaitun-700 hover:underline">{t.kode}</Link> {t.nama_jenis} · {t.nama_komponen}
+                  </p>
+                  {t.status_cakupan !== "dalam_cakupan" ? (
+                    <Badge tone="aksen">{label(t.status_cakupan)} · tidak dihitung</Badge>
+                  ) : !rencana ? (
+                    <Link href={`/app/inspeksi/${id}/temuan/${t.id}`} className="text-sm font-semibold text-aksen-700 hover:underline">Belum ada rencana penanganan · pilih metode →</Link>
+                  ) : !baris.length ? (
+                    <ActionForm action={susunQTO}>
+                      <input type="hidden" name="id_rencana" value={rencana.id} /><input type="hidden" name="id_inspeksi" value={id} />
+                      <Submit size="sm" variant="aksen"><Calculator className="size-4" /> Susun QTO</Submit>
+                    </ActionForm>
+                  ) : (
+                    <Badge tone="biru">{rencana.kode_metode}</Badge>
+                  )}
+                </div>
+                {baris.length > 0 && (
+                  <ul className="mt-2 space-y-1 text-sm text-beton-700">
+                    {baris.map((q) => (
+                      <li key={q.id} className="flex justify-between gap-4">
+                        <span className="min-w-0"><span className="text-xs text-beton-500">{q.kode_item}</span> {q.uraian}</span>
+                        <b className="tabular shrink-0">{angka(q.volume, 4)} {q.satuan}</b>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ))}
+          </div>
+        ) : <Empty title="Belum ada temuan" desc="Catat temuan dahulu pada tab Temuan & rencana." />}
+      </Card>
+
       <Card>
         <CardHeader
           title="Versi RAB"
@@ -31,7 +80,7 @@ export default async function DaftarRAB({ params }: { params: Promise<{ id: stri
               <div className="space-y-3 text-sm">
                 <ul className="space-y-1 text-beton-700">
                   <li>• Temuan dalam cakupan: <b>{dalam.length}</b></li>
-                  <li>• Baris QTO: <b>{qto?.length ?? 0}</b>{tanpaQto > 0 && <span className="text-aksen-700"> ({tanpaQto} temuan belum ber-QTO)</span>}</li>
+                  <li>• Baris QTO: <b>{barisQto}</b>{tanpaQto > 0 && <span className="text-aksen-700"> ({tanpaQto} temuan belum ber-QTO)</span>}</li>
                   <li>• Urutan prioritas: {sesi?.[0] ? <b>Sesi AHP v{sesi[0].versi_sesi} ({label(sesi[0].status)})</b> : <span className="text-beton-500">belum ada sesi AHP — urut kode temuan</span>}</li>
                 </ul>
                 {tanpaQto > 0 && <Alert tone="aksen">Temuan tanpa QTO tidak akan masuk RAB.</Alert>}
@@ -65,5 +114,6 @@ export default async function DaftarRAB({ params }: { params: Promise<{ id: stri
           </Table>
         ) : <Empty icon={<FileSpreadsheet />} title="Belum ada RAB" desc="Susun RAB dari QTO seluruh temuan dalam cakupan." />}
       </Card>
+    </div>
   );
 }
