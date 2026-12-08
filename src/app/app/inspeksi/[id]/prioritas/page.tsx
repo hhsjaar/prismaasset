@@ -1,7 +1,7 @@
 import { Dasar } from "@/components/dasar";
 import { Modal } from "@/components/modal";
 import Link from "next/link";
-import { Lock, Plus, Scale, Trophy } from "lucide-react";
+import { Check, Lock, Plus, Scale, Trophy } from "lucide-react";
 import { wajib } from "@/lib/auth";
 import { hitungSesi } from "@/lib/ahp-server";
 import { PairwiseForm } from "@/components/pairwise";
@@ -126,6 +126,24 @@ export default async function Prioritas({ params, searchParams }: { params: Prom
                   </form>
                 }
               />
+              <nav aria-label="Pilih kriteria" className="flex flex-wrap items-center gap-2 px-5 pt-4">
+                {r.kriteria.map((k, j) => {
+                  const lengkap = !!r.perKriteria[j].agregat;
+                  return (
+                    <Link
+                      key={k.id}
+                      href={q({ k: k.id })}
+                      scroll={false}
+                      aria-current={k.id === kId ? "page" : undefined}
+                      className={cx("inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-semibold transition", k.id === kId ? "border-coklat-800 bg-coklat-800 text-beton-100" : "border-beton-300 text-beton-700 hover:bg-beton-100")}
+                    >
+                      {lengkap && <Check aria-label="sudah terisi" className="size-3.5" />}
+                      {j + 1}. {k.nama}
+                    </Link>
+                  );
+                })}
+                <span className="text-xs text-beton-500">{r.perKriteria.filter((p) => p.agregat).length} dari {r.kriteria.length} kriteria terisi</span>
+              </nav>
               <div className="p-5">
                 {!pakar?.length ? <Alert tone="aksen">Tambahkan data pakar/penilai terlebih dahulu.</Alert> : (
                   <PairwiseForm
