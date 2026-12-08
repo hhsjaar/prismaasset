@@ -117,6 +117,14 @@ await as(A, `delete from ahp_sesi where id_model=${MS}`);
 await as(A, `delete from ahp_model where id=${MS}`);
 ok((await q(`select 1 from ahp_model where id=${MS}`)).length === 0, "Admin dapat menghapus model beserta sesi final yang memakainya");
 
+// 0011: pendaftar memilih Operator atau Teknisi, tidak bisa memilih Admin
+for (const [n, minta, jadi] of [[1, "teknisi", "teknisi"], [2, "user", "user"], [3, "admin", "user"]]) {
+  const id = `00000000-0000-0000-0000-0000000001${n}0`;
+  await db.query(`insert into auth.users(id,email,raw_user_meta_data) values ($1,$2,$3)`, [id, `daftar${n}@x.id`, JSON.stringify({ peran: minta })]);
+  const [p] = await q(`select peran, aktif from pengguna where id='${id}'`);
+  ok(p.peran === jadi && p.aktif, `Daftar memilih '${minta}' menjadi '${jadi}' dan langsung aktif`);
+}
+
 // 0010: hapus pengguna hanya oleh admin
 const Z = "00000000-0000-0000-0000-0000000000e1";
 await q(`insert into auth.users (id, email) values ('${Z}', 'hapus@test.id')`);

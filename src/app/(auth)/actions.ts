@@ -36,11 +36,13 @@ export async function daftar(_: ActionState, fd: FormData): Promise<ActionState>
   const nama = String(fd.get("nama") ?? "").trim();
   const email = String(fd.get("email") ?? "").trim();
   const password = String(fd.get("password") ?? "");
+  const peran = String(fd.get("peran") ?? "");
+  if (peran !== "user" && peran !== "teknisi") return { error: "Pilih daftar sebagai Operator atau Teknisi." };
   if (nama.length < 3) return { error: "Nama lengkap minimal 3 karakter." };
   if (password.length < 8) return { error: "Kata sandi minimal 8 karakter." };
   if (password !== String(fd.get("password2") ?? "")) return { error: "Konfirmasi kata sandi tidak sama." };
   const supabase = await createClient();
-  const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { nama } } });
+  const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { nama, peran } } });
   if (error) return { error: pesanAuth(error.message) };
   if (data.session) redirect("/app");
   // Tanpa sesi berarti "Confirm email" masih aktif di Supabase, atau email sudah dipakai.
