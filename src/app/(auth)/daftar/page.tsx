@@ -10,7 +10,7 @@ export default function Daftar() {
     <div>
       <h1 className="text-2xl font-bold text-biru-900">Buat akun</h1>
       <p className="mt-1 text-sm text-beton-500">
-        Setelah verifikasi email, Admin akan mengaktifkan akun dan menetapkan peran (User/Operator atau Teknisi) serta penugasan gedung.
+        Akun langsung aktif sebagai User/Operator. Data gedung tampil setelah Admin memberikan penugasan.
       </p>
       <ActionForm action={daftar} className="mt-6 space-y-4">
         <Field label="Nama lengkap" required><Input name="nama" autoComplete="name" required minLength={3} /></Field>

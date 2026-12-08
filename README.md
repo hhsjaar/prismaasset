@@ -24,7 +24,7 @@ Stack: Next.js 15 (App Router) · TypeScript · Tailwind CSS v4 · Supabase (Pos
 | **User (pengelola)** | Hanya gedung yang ditugaskan; mengelola inspeksi, prioritas & RAB gedung tersebut; mengesahkan RAB hanya jika diberi izin `boleh_sahkan_rab`. |
 | **Teknisi** | Hanya inspeksi yang ditugaskan kepadanya: hasil pemeriksaan, temuan, pengukuran, foto, masukan teknisi. |
 
-Semua aturan ditegakkan di basis data (Row Level Security + trigger), bukan hanya di antarmuka. Pengguna pertama yang mendaftar otomatis menjadi **admin aktif**; pendaftar berikutnya berstatus menunggu hingga diaktifkan admin.
+Semua aturan ditegakkan di basis data (Row Level Security + trigger), bukan hanya di antarmuka. Pengguna pertama yang mendaftar otomatis menjadi **admin aktif**; pendaftar berikutnya langsung aktif sebagai **user** tanpa verifikasi, dan melihat data gedung setelah ditugaskan admin.
 
 ## Menjalankan lokal
 
@@ -39,15 +39,16 @@ Perintah lain: `npm test` (uji AHP/RAB + uji SQL/RLS di PGlite), `npm run lint`,
 ## Menyiapkan Supabase
 
 1. **Migrasi** — jalankan berurutan di *SQL Editor* Supabase:
-   `supabase/migrations/0001_schema.sql` → `0002_rls.sql` → `0003_seed_acuan_teknis.sql` → `0004_seed_harga_perwal.sql` → `0005_seed_ahsp_kriteria.sql`.
+   `supabase/migrations/0001_schema.sql` → `0002_rls.sql` → `0003_seed_acuan_teknis.sql` → `0004_seed_harga_perwal.sql` → `0005_seed_ahsp_kriteria.sql` → `0006_daftar_langsung_aktif.sql`.
    Atau dengan connection string database:
    ```bash
    SUPABASE_DB_URL="postgresql://postgres:<password>@db.<ref>.supabase.co:5432/postgres" npm run db:push
    ```
-2. **Auth → URL Configuration**
+2. **Auth → Sign In / Providers → Email**: matikan *Confirm email* agar pendaftar bisa langsung masuk.
+3. **Auth → URL Configuration**
    - Site URL: domain produksi (mis. `https://prismaasset.vercel.app`).
    - Redirect URLs: `http://localhost:3000/auth/confirm`, `https://<domain-vercel>/auth/confirm`.
-3. Daftar akun pertama melalui `/daftar` — akun ini menjadi admin.
+4. Daftar akun pertama melalui `/daftar` — akun ini menjadi admin.
 
 ## Deploy ke Vercel
 

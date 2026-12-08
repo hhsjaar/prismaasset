@@ -48,6 +48,8 @@ ok(peran.find((r) => r.email === "admin@x.id").peran === "admin", "pengguna pert
 const as = async (uid, s) => { await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub','${uid}',false);`); try { return await db.query(s); } finally { await db.exec(`reset role;`); } };
 const asx = async (uid, s, m) => { try { await as(uid, s); console.error("✗ seharusnya ditolak:", m); process.exit(1); } catch (e) { console.log("✓", m, "→", e.message.slice(0, 90)); } };
 
+ok(peran.filter((r) => r.email !== "admin@x.id").every((r) => r.peran === "user" && r.aktif), "pendaftar berikutnya langsung aktif sebagai user");
+
 await as(A, `update pengguna set aktif=true, peran='user', boleh_sahkan_rab=true where id='${U}'`);
 await as(A, `update pengguna set aktif=true, peran='teknisi' where id='${T}'`);
 await asx(U, `update pengguna set peran='admin' where id='${U}'`, "User tidak dapat menaikkan perannya");
@@ -55,7 +57,9 @@ await as(A, `insert into gedung(kode_gedung,nama_gedung,luas_lantai_m2,jenis_hun
 await as(A, `insert into area_bangunan(id_gedung,kode_area,nama_area,jenis_area) values (1,'L1','Lantai 1','lantai')`);
 await as(A, `insert into penugasan_pengguna(id_pengguna,id_gedung) values ('${U}',1),('${T}',1)`);
 ok((await as(U, `select * from gedung`)).rows.length === 1, "User hanya melihat gedung yang ditugaskan");
-ok((await as(X, `select * from gedung`)).rows.length === 0, "Akun pending tidak melihat data");
+ok((await as(X, `select * from gedung`)).rows.length === 0, "User baru tanpa penugasan tidak melihat gedung");
+await as(A, `update pengguna set aktif=false where id='${X}'`);
+ok((await as(X, `select * from komponen`)).rows.length === 0, "Akun nonaktif tidak melihat data");
 await asx(U, `insert into gedung(kode_gedung,nama_gedung,luas_lantai_m2) values ('G3','x',10)`, "User tidak dapat menambah gedung (data induk)");
 await asx(U, `insert into inspeksi(id_gedung,id_pembuat) values (2,'${U}')`, "User tidak dapat membuat inspeksi pada gedung tanpa penugasan");
 await as(U, `insert into inspeksi(id_gedung,id_pembuat,id_teknisi,id_periode) values (1,'${U}','${T}',1)`);

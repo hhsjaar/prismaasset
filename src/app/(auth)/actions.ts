@@ -40,14 +40,11 @@ export async function daftar(_: ActionState, fd: FormData): Promise<ActionState>
   if (password.length < 8) return { error: "Kata sandi minimal 8 karakter." };
   if (password !== String(fd.get("password2") ?? "")) return { error: "Konfirmasi kata sandi tidak sama." };
   const supabase = await createClient();
-  const { data, error } = await supabase.auth.signUp({
-    email,
-    password,
-    options: { data: { nama }, emailRedirectTo: `${await origin()}/auth/confirm?next=/app` },
-  });
+  const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { nama } } });
   if (error) return { error: pesanAuth(error.message) };
   if (data.session) redirect("/app");
-  return { ok: true, message: `Pendaftaran berhasil. Kami telah mengirim tautan verifikasi ke ${email}. Setelah verifikasi, akun Anda menunggu aktivasi oleh Admin.` };
+  // Tanpa sesi berarti "Confirm email" masih aktif di Supabase, atau email sudah dipakai.
+  return { error: "Akun belum bisa langsung masuk. Coba masuk dengan email ini, atau hubungi Admin." };
 }
 
 export async function lupaSandi(_: ActionState, fd: FormData): Promise<ActionState> {
