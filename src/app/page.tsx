@@ -118,8 +118,10 @@ export default function Beranda() {
       </section>
 
       <section id="acuan" className="relative isolate scroll-mt-20 bg-coklat-900 text-beton-100">
-        <Gelombang className="text-coklat-900" />
-        <Image src="/landing/hero.jpg" alt="" fill sizes="100vw" className="-z-10 object-cover opacity-10" />
+        {/* foto ikut mengisi lengkungan atas agar tidak terpotong garis lurus */}
+        <div className="tepi-gelombang absolute inset-x-0 -top-8 bottom-0 -z-10 bg-coklat-900 sm:-top-14">
+          <Image src="/landing/hero.jpg" alt="" fill sizes="100vw" className="object-cover opacity-10" />
+        </div>
         <div className="mx-auto grid max-w-6xl items-center gap-8 px-5 pb-16 pt-8 lg:grid-cols-[13rem_1fr]">
           <div className="text-center lg:text-left">
             <h2 className="font-judul text-4xl font-semibold">Dasar Acuan</h2>

@@ -63,6 +63,16 @@
   .tabular { font-variant-numeric: tabular-nums; }
 }
 
+/* tepi atas bergelombang (bentuk sama dengan komponen Gelombang) */
+.tepi-gelombang {
+  --tinggi: 2rem;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 60' preserveAspectRatio='none'%3E%3Cpath d='M0 36C180 4 360 4 600 28s480 36 840-18v50H0Z'/%3E%3C/svg%3E"), linear-gradient(#000, #000);
+  mask-size: 100% var(--tinggi), 100% calc(100% - var(--tinggi) + 1px);
+  mask-position: top, bottom;
+  mask-repeat: no-repeat;
+}
+@media (min-width: 40rem) { .tepi-gelombang { --tinggi: 3.5rem; } }
+
 /* ---------- panel aplikasi: permukaan krem, cahaya lembut, grid tipis ---------- */
 .panel {
   color: var(--color-beton-900);
