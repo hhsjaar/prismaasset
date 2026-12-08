@@ -6,6 +6,7 @@
 @theme {
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-judul: var(--font-poppins), var(--font-jakarta), ui-sans-serif, sans-serif;
   --font-tangan: var(--font-kalam), ui-rounded, cursive;
 
   --color-zaitun-50: #f3f6f0;
@@ -60,17 +61,6 @@
   body { @apply bg-beton-50 text-beton-900 antialiased; font-feature-settings: "tnum" 0; }
   ::selection { @apply bg-aksen-200 text-beton-900; }
   .tabular { font-variant-numeric: tabular-nums; }
-}
-
-/* latar grid cetak-biru, bernuansa coklat */
-.bg-blueprint {
-  background-color: var(--color-coklat-900);
-  background-image:
-    linear-gradient(rgba(234,220,200,.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(234,220,200,.07) 1px, transparent 1px),
-    linear-gradient(rgba(234,220,200,.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(234,220,200,.035) 1px, transparent 1px);
-  background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
 }
 
 /* ---------- panel aplikasi: permukaan krem, cahaya lembut, grid tipis ---------- */

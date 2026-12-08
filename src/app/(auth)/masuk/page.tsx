@@ -9,7 +9,7 @@ export default async function Masuk({ searchParams }: { searchParams: Promise<{ 
   const sp = await searchParams;
   return (
     <div>
-      <h1 className="text-2xl font-bold text-zaitun-900">Masuk ke PRISMA</h1>
+      <h1 className="font-judul text-2xl font-semibold text-zaitun-900">Masuk ke PRISMA</h1>
       <p className="mt-1 text-sm text-beton-500">Gunakan akun yang telah diaktifkan Admin.</p>
       {sp.galat && <div className="mt-4"><Alert tone="merah">{sp.galat}</Alert></div>}
       <ActionForm action={masuk} className="mt-6 space-y-4">

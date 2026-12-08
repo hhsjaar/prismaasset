@@ -44,7 +44,7 @@ const pil = "inline-flex items-center justify-center gap-2 rounded-full px-6 py-
 const pilUtama = cx(pil, "bg-coklat-800 text-beton-100 shadow-lg shadow-coklat-950/20 hover:bg-coklat-900");
 const pilGaris = cx(pil, "border border-coklat-800/40 bg-beton-50/60 text-coklat-900 hover:bg-beton-50");
 const alis = "text-xs font-bold uppercase tracking-[0.18em] text-aksen-600";
-const judul = "font-tangan text-3xl font-bold leading-tight text-coklat-900 sm:text-4xl";
+const judul = "font-judul text-3xl font-semibold leading-tight text-coklat-900 sm:text-4xl";
 
 /** Pemisah bergelombang; warnanya mengikuti `text-*` bagian di bawahnya. */
 function Gelombang({ className }: { className?: string }) {
@@ -81,10 +81,10 @@ export default function Beranda() {
         <Image src="/landing/hero.jpg" alt="Gedung rumah susun bertingkat" fill priority sizes="100vw" className="-z-20 object-cover object-center" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-b from-beton-50/95 via-beton-50/85 to-beton-50/60 md:bg-gradient-to-r md:from-beton-50 md:via-beton-50/85 md:via-45% md:to-transparent md:to-75%" />
         <div className="mx-auto max-w-6xl px-5 pb-28 pt-14 sm:pb-36 sm:pt-20">
-          <div className="max-w-xl">
+          <div className="max-w-2xl">
             <p className={alis}>Sistem Informasi Manajemen Bangunan</p>
-            <h1 className="mt-5 font-tangan text-4xl font-bold leading-[1.18] text-coklat-900 sm:text-5xl lg:text-[3.4rem]">
-              Inspeksi, prioritas, dan RAB perawatan gedung <span className="text-zaitun-700">dalam satu alur.</span>
+            <h1 className="mt-5 font-judul text-[2rem] font-semibold leading-[1.2] text-coklat-900 sm:text-[2.75rem] lg:text-5xl">
+              Inspeksi, prioritas, dan RAB perawatan gedung <span className="whitespace-nowrap text-zaitun-700">dalam satu alur.</span>
             </h1>
             <Coretan className="mt-1 w-56" />
             <p className="mt-4 max-w-md text-base leading-relaxed text-beton-800">
@@ -110,7 +110,7 @@ export default function Beranda() {
                 <I className="size-7" />
                 <span className="absolute -right-1 -top-1 grid size-6 place-items-center rounded-full bg-coklat-800 text-xs font-bold text-beton-100">{i + 1}</span>
               </span>
-              <h3 className="mt-4 text-sm font-bold text-coklat-900">{t}</h3>
+              <h3 className="mt-4 font-judul text-sm font-semibold text-coklat-900">{t}</h3>
               <p className="mx-auto mt-1.5 max-w-40 text-xs leading-relaxed text-beton-700">{d}</p>
             </li>
           ))}
@@ -122,7 +122,7 @@ export default function Beranda() {
         <Image src="/landing/hero.jpg" alt="" fill sizes="100vw" className="-z-10 object-cover opacity-10" />
         <div className="mx-auto grid max-w-6xl items-center gap-8 px-5 pb-16 pt-8 lg:grid-cols-[13rem_1fr]">
           <div className="text-center lg:text-left">
-            <h2 className="font-tangan text-4xl font-bold">Dasar Acuan</h2>
+            <h2 className="font-judul text-4xl font-semibold">Dasar Acuan</h2>
             <Coretan className="mx-auto w-24 lg:mx-0" />
             <p className="mt-2 text-sm text-beton-300">Regulasi dan harga satuan yang dipakai PRISMA.</p>
           </div>
@@ -194,7 +194,7 @@ export default function Beranda() {
                 </div>
                 <div className="relative p-5 pt-8">
                   <span className="absolute -top-6 left-4 grid size-12 place-items-center rounded-full bg-zaitun-200 text-coklat-900 ring-4 ring-beton-50"><I className="size-5" /></span>
-                  <h3 className="font-bold text-coklat-900">{t}</h3>
+                  <h3 className="font-judul font-semibold text-coklat-900">{t}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-beton-700">{d}</p>
                 </div>
               </article>
@@ -212,7 +212,7 @@ export default function Beranda() {
           <div className="flex flex-wrap items-center justify-between gap-8 p-8 sm:p-10">
             <div className="max-w-sm">
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-aksen-200">Mulai hari ini</p>
-              <h2 className="mt-2 font-tangan text-3xl font-bold sm:text-4xl">Siap memulai inspeksi?</h2>
+              <h2 className="mt-2 font-judul text-3xl font-semibold sm:text-4xl">Siap memulai inspeksi?</h2>
               <p className="mt-2 text-sm leading-relaxed text-zaitun-100">Daftarkan akun dan langsung masuk. Admin akan menugaskan Anda ke gedung.</p>
               <Link href="/daftar" className={cx(pil, "mt-6 bg-beton-100 text-coklat-900 hover:bg-white")}>Buat akun <ArrowRight className="size-4" /></Link>
             </div>

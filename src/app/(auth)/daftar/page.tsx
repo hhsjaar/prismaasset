@@ -8,7 +8,7 @@ export const metadata = { title: "Daftar" };
 export default function Daftar() {
   return (
     <div>
-      <h1 className="text-2xl font-bold text-zaitun-900">Buat akun</h1>
+      <h1 className="font-judul text-2xl font-semibold text-zaitun-900">Buat akun</h1>
       <p className="mt-1 text-sm text-beton-500">
         Akun langsung aktif sebagai User/Operator. Data gedung tampil setelah Admin memberikan penugasan.
       </p>
