@@ -9,7 +9,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <div className="relative z-10 mt-auto max-w-md">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-aksen-300">Platform Rekam Inspeksi & Manajemen Aset</p>
           <h2 className="mt-4 text-3xl font-bold leading-tight">Dari temuan lapangan menjadi prioritas dan RAB perawatan yang dapat ditelusuri.</h2>
-          <p className="mt-4 text-sm leading-relaxed text-biru-100/80">
+          <p className="mt-4 text-sm leading-relaxed text-beton-200/85">
             Inspeksi komponen arsitektural · prioritas penanganan AHP · QTO & AHSP · RAB dengan pembanding batas biaya HSBGN.
           </p>
         </div>

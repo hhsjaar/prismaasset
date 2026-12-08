@@ -50,7 +50,7 @@ export default async function DaftarRAB({ params }: { params: Promise<{ id: stri
             <tbody>
               {rab.map((r) => (
                 <tr key={r.id} className="hover:bg-beton-50">
-                  <Td><Link href={`/app/inspeksi/${id}/rab/${r.id}`} className="font-semibold text-biru-700 hover:underline">{r.nomor_rab}</Link></Td>
+                  <Td><Link href={`/app/inspeksi/${id}/rab/${r.id}`} className="font-semibold text-zaitun-700 hover:underline">{r.nomor_rab}</Link></Td>
                   <Td><Badge tone={toneStatus(r.status)}>{label(r.status)}</Badge></Td>
                   <Td className="tabular text-right font-semibold">{rupiah(r.total_rab)}</Td>
                   <Td className="tabular text-right">{persen(r.rasio_biaya, 3)}</Td>

@@ -25,9 +25,9 @@ export default async function CetakInspeksi({ params }: { params: Promise<{ id: 
     <article className="text-[11px] text-beton-900">
       <Kop judul="Laporan Hasil Pemeriksaan Kondisi Bangunan" sub={`${i.kode} · ${g.nama_gedung} · ${tanggal(i.tanggal)}`} />
       <p className="mb-3">Jenis: {label(i.jenis_inspeksi)} · Teknisi: {(i.teknisi as unknown as { nama: string } | null)?.nama ?? "—"} · Status: {label(i.status)}</p>
-      <h2 className="mb-1 mt-4 text-sm font-bold text-biru-900">A. Ringkasan pemeriksaan</h2>
+      <h2 className="mb-1 mt-4 text-sm font-bold text-zaitun-900">A. Ringkasan pemeriksaan</h2>
       <p>Komponen diperiksa: {hasil?.length ?? 0} — tidak rusak {stat("tidak_rusak")}, rusak {stat("rusak")}, tidak berlaku {stat("tidak_berlaku")}, tidak dapat diperiksa {stat("tidak_dapat_diperiksa")}, belum diperiksa {stat("belum_diperiksa")}.</p>
-      <h2 className="mb-1 mt-4 text-sm font-bold text-biru-900">B. Daftar temuan kerusakan</h2>
+      <h2 className="mb-1 mt-4 text-sm font-bold text-zaitun-900">B. Daftar temuan kerusakan</h2>
       <table className="w-full border-collapse">
         <thead><tr className="bg-beton-200 text-left">{["Kode", "Lokasi", "Komponen", "Jenis", "Tingkat", "%", "Cakupan", "Metode", "Prioritas"].map((h) => <th key={h} className="border border-beton-300 px-1.5 py-1">{h}</th>)}</tr></thead>
         <tbody>
@@ -50,7 +50,7 @@ export default async function CetakInspeksi({ params }: { params: Promise<{ id: 
           })}
         </tbody>
       </table>
-      <h2 className="mb-1 mt-4 text-sm font-bold text-biru-900">C. Hasil pemeriksaan per komponen</h2>
+      <h2 className="mb-1 mt-4 text-sm font-bold text-zaitun-900">C. Hasil pemeriksaan per komponen</h2>
       <table className="w-full border-collapse">
         <thead><tr className="bg-beton-200 text-left">{["Area / ruang", "Kelompok", "Komponen", "Status", "Alasan / catatan"].map((h) => <th key={h} className="border border-beton-300 px-1.5 py-1">{h}</th>)}</tr></thead>
         <tbody>

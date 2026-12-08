@@ -59,7 +59,7 @@ export default async function Pemeriksaan({ params }: { params: Promise<{ id: st
             <ul className="divide-y divide-beton-100">
               {rows.map((x) => (
                 <li key={x.id} className="flex flex-wrap items-center gap-2 px-4 py-3 sm:px-5">
-                  <span className={cx("size-2 rounded-full", x.status_pemeriksaan === "rusak" ? "bg-red-500" : x.status_pemeriksaan === "tidak_rusak" ? "bg-emerald-500" : x.status_pemeriksaan === "belum_diperiksa" ? "bg-biru-300" : "bg-beton-400")} />
+                  <span className={cx("size-2 rounded-full", x.status_pemeriksaan === "rusak" ? "bg-red-500" : x.status_pemeriksaan === "tidak_rusak" ? "bg-emerald-500" : x.status_pemeriksaan === "belum_diperiksa" ? "bg-zaitun-300" : "bg-beton-400")} />
                   <span className="text-xs text-beton-500">{x.kelompok_komponen}</span>
                   <span className="font-medium">{x.nama_komponen}</span>
                   <Badge tone={toneStatus(x.status_pemeriksaan)} className="ml-auto">{label(x.status_pemeriksaan)}</Badge>

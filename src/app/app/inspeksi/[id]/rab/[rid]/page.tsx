@@ -20,7 +20,7 @@ export default async function DetailRAB({ params }: { params: Promise<{ id: stri
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="text-xl font-bold text-biru-900">{rab.nomor_rab}</h2>
+          <h2 className="text-xl font-bold text-zaitun-900">{rab.nomor_rab}</h2>
           <Badge tone={toneStatus(rab.status)}>{label(rab.status)}</Badge>
           {rab.item_belum_lengkap > 0 && <Badge tone="merah">{rab.item_belum_lengkap} item belum lengkap</Badge>}
         </div>

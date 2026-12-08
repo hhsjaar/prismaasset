@@ -64,7 +64,7 @@ export default async function Pengguna() {
                     <input type="hidden" name="id" value={u.id} />
                     <Field label="Peran"><Select name="peran" defaultValue={u.peran}>{(Object.keys(namaPeran) as Peran[]).map((p) => <option key={p} value={p}>{namaPeran[p]}</option>)}</Select></Field>
                     <Field label="Jabatan"><Input name="jabatan" defaultValue={u.jabatan ?? ""} /></Field>
-                    <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="aktif" defaultChecked={u.aktif} className="size-4 accent-biru-700" /> Akun aktif</label>
+                    <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="aktif" defaultChecked={u.aktif} className="size-4 accent-zaitun-700" /> Akun aktif</label>
                     <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="boleh_sahkan_rab" defaultChecked={u.boleh_sahkan_rab} className="size-4 accent-aksen-600" /> Berwenang mengesahkan RAB</label>
                     <Submit className="w-full">Simpan</Submit>
                   </ActionForm>
@@ -78,9 +78,9 @@ export default async function Pengguna() {
       <Card className="mt-6">
         <CardHeader title="Ringkasan hak akses" />
         <div className="grid gap-4 p-5 text-sm md:grid-cols-3">
-          <div><p className="font-semibold text-biru-900">Admin</p><p className="mt-1 text-beton-600">Kelola data gedung, area, ruang, akun, penugasan, data acuan teknis & biaya, kriteria & model AHP, input validasi pakar, audit log.</p></div>
-          <div><p className="font-semibold text-biru-900">User / Operator</p><p className="mt-1 text-beton-600">Gedung yang ditugaskan: buat inspeksi, catat temuan, susun rencana, sesi AHP, QTO & RAB, laporan. Pengesahan RAB bila diberi kewenangan.</p></div>
-          <div><p className="font-semibold text-biru-900">Teknisi</p><p className="mt-1 text-beton-600">Inspeksi yang ditugaskan: hasil pemeriksaan, temuan, pengukuran, foto, dan masukan teknis. Tidak mengubah data induk, AHP, atau RAB.</p></div>
+          <div><p className="font-semibold text-zaitun-900">Admin</p><p className="mt-1 text-beton-600">Kelola data gedung, area, ruang, akun, penugasan, data acuan teknis & biaya, kriteria & model AHP, input validasi pakar, audit log.</p></div>
+          <div><p className="font-semibold text-zaitun-900">User / Operator</p><p className="mt-1 text-beton-600">Gedung yang ditugaskan: buat inspeksi, catat temuan, susun rencana, sesi AHP, QTO & RAB, laporan. Pengesahan RAB bila diberi kewenangan.</p></div>
+          <div><p className="font-semibold text-zaitun-900">Teknisi</p><p className="mt-1 text-beton-600">Inspeksi yang ditugaskan: hasil pemeriksaan, temuan, pengukuran, foto, dan masukan teknis. Tidak mengubah data induk, AHP, atau RAB.</p></div>
         </div>
       </Card>
     </>

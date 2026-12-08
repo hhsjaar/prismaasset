@@ -36,8 +36,8 @@ export async function TabAHSP({ s, admin, item }: { s: SupabaseClient; admin: bo
             {(items ?? []).map((i) => {
               const x = harga.get(i.id);
               return (
-                <tr key={i.id} className={String(i.id) === item ? "bg-biru-50" : "hover:bg-beton-50"}>
-                  <Td className="text-xs"><Link href={`?tab=ahsp&item=${i.id}`} className="font-semibold text-biru-700 hover:underline">{i.kode}</Link></Td>
+                <tr key={i.id} className={String(i.id) === item ? "bg-zaitun-50" : "hover:bg-beton-50"}>
+                  <Td className="text-xs"><Link href={`?tab=ahsp&item=${i.id}`} className="font-semibold text-zaitun-700 hover:underline">{i.kode}</Link></Td>
                   <Td className="max-w-md whitespace-normal">{i.uraian}<span className="block text-xs text-beton-500">{i.kelompok}</span></Td>
                   <Td>{i.satuan}</Td>
                   <Td className="tabular text-right">{x?.hsp != null ? rupiah(x.hsp) : <Badge tone="merah">belum lengkap</Badge>}</Td>

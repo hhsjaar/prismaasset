@@ -13,7 +13,7 @@ export default async function Menunggu() {
   return (
     <div className="text-center">
       <div className="mx-auto grid size-14 place-items-center rounded-full bg-aksen-50 text-aksen-600"><Clock className="size-7" /></div>
-      <h1 className="mt-4 text-2xl font-bold text-biru-900">Akun belum aktif</h1>
+      <h1 className="mt-4 text-2xl font-bold text-zaitun-900">Akun belum aktif</h1>
       <p className="mt-2 text-sm text-beton-600">
         Halo <b>{profil?.nama ?? user.email}</b>. Akun Anda sedang tidak aktif. Hubungi Admin PRISMA untuk mengaktifkannya.
       </p>

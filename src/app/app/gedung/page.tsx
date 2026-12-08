@@ -32,15 +32,15 @@ export default async function GedungPage() {
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {data.map((g) => (
             <Link key={g.id} href={`/app/gedung/${g.id}`} className="group">
-              <Card className="h-full p-5 transition duration-200 group-hover:-translate-y-1 group-hover:border-biru-300 group-hover:shadow-xl">
+              <Card className="h-full p-5 transition duration-200 group-hover:-translate-y-1 group-hover:border-zaitun-300 group-hover:shadow-xl">
                 <div className="flex items-start justify-between gap-3">
-                  <div className="grid size-11 place-items-center rounded-xl bg-gradient-to-br from-biru-500 to-biru-800 text-white shadow-md"><Building2 className="size-5" /></div>
+                  <div className="grid size-11 place-items-center rounded-xl bg-gradient-to-br from-zaitun-500 to-zaitun-800 text-white shadow-md"><Building2 className="size-5" /></div>
                   <div className="flex gap-1.5">
                     {!g.aktif && <Badge tone="merah">Nonaktif</Badge>}
                     <Badge tone="biru">{g.kode_gedung}</Badge>
                   </div>
                 </div>
-                <h3 className="mt-4 font-semibold text-beton-900 group-hover:text-biru-800">{g.nama_gedung}</h3>
+                <h3 className="mt-4 font-semibold text-beton-900 group-hover:text-zaitun-800">{g.nama_gedung}</h3>
                 <p className="mt-1 line-clamp-1 text-sm text-beton-500">{g.alamat || "—"}</p>
                 <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs text-beton-600">
                   <span className="flex items-center gap-1"><Layers className="size-3.5" /> {g.jumlah_lantai} lantai</span>

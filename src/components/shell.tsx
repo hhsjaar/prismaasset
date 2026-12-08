@@ -40,7 +40,7 @@ export function Shell({
     <div className="flex h-full flex-col">
       <div className="flex h-18 items-center justify-between px-5">
         <Link href="/app"><Logo terang /></Link>
-        <button className="rounded-lg p-1.5 text-biru-200 hover:bg-white/10 lg:hidden" onClick={() => setBuka(false)} aria-label="Tutup menu">
+        <button className="rounded-lg p-1.5 text-zaitun-200 hover:bg-white/10 lg:hidden" onClick={() => setBuka(false)} aria-label="Tutup menu">
           <X className="size-5" />
         </button>
       </div>
@@ -52,11 +52,11 @@ export function Shell({
             aria-current={aktif(href) ? "page" : undefined}
             className={cx(
               "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition",
-              aktif(href) ? "bg-gradient-to-r from-white/15 to-white/5 text-white ring-1 ring-inset ring-white/10" : "text-biru-200 hover:bg-white/5 hover:text-white",
+              aktif(href) ? "bg-gradient-to-r from-white/15 to-white/5 text-white ring-1 ring-inset ring-white/10" : "text-zaitun-200 hover:bg-white/5 hover:text-white",
             )}
           >
-            {aktif(href) && <span className="absolute -left-3 h-6 w-1 rounded-r-full bg-aksen-400 shadow-[0_0_14px_2px_rgba(240,140,58,.7)]" />}
-            <I className={cx("size-[18px] transition", aktif(href) ? "text-aksen-400" : "text-biru-300 group-hover:text-biru-100")} />
+            {aktif(href) && <span className="absolute -left-3 h-6 w-1 rounded-r-full bg-aksen-400 shadow-[0_0_14px_2px_rgba(205,123,75,.7)]" />}
+            <I className={cx("size-[18px] transition", aktif(href) ? "text-aksen-400" : "text-zaitun-300 group-hover:text-zaitun-100")} />
             {label}
           </Link>
         ))}
@@ -66,11 +66,11 @@ export function Shell({
           {avatar}
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-white">{nama}</p>
-            <p className="text-xs text-biru-300">{namaPeran}</p>
+            <p className="text-xs text-zaitun-300">{namaPeran}</p>
           </div>
         </Link>
         <form action={keluar}>
-          <button className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl py-2 text-xs font-semibold text-biru-200 transition hover:bg-white/10 hover:text-white">
+          <button className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl py-2 text-xs font-semibold text-zaitun-200 transition hover:bg-white/10 hover:text-white">
             <LogOut className="size-3.5" /> Keluar
           </button>
         </form>
@@ -80,10 +80,10 @@ export function Shell({
 
   return (
     <div id="panel" className="panel min-h-dvh lg:pl-68">
-      <aside className="sidebar no-print fixed inset-y-3 left-3 z-40 hidden w-62 overflow-hidden rounded-3xl shadow-2xl shadow-biru-950/25 lg:block">{sidebar}</aside>
+      <aside className="sidebar no-print fixed inset-y-3 left-3 z-40 hidden w-62 overflow-hidden rounded-3xl shadow-2xl shadow-zaitun-950/25 lg:block">{sidebar}</aside>
       {buka && (
         <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-biru-950/60 backdrop-blur-sm" onClick={() => setBuka(false)} />
+          <div className="absolute inset-0 bg-zaitun-950/60 backdrop-blur-sm" onClick={() => setBuka(false)} />
           <aside className="sidebar absolute inset-y-0 left-0 w-72 max-w-[85vw] shadow-2xl">{sidebar}</aside>
         </div>
       )}
@@ -93,9 +93,9 @@ export function Shell({
             <Menu className="size-5" />
           </button>
           <div className="flex h-full flex-1 items-center gap-3 lg:h-14 lg:rounded-2xl lg:border lg:border-white lg:bg-white/70 lg:px-4 lg:shadow-sm lg:backdrop-blur-xl">
-            <span className="size-2 rounded-full bg-aksen-500 shadow-[0_0_10px_2px_rgba(224,122,31,.55)]" />
-            <p className="text-sm font-bold tracking-tight text-biru-950">{halaman}</p>
-            <span className="ml-auto hidden rounded-full bg-biru-50 px-3 py-1 text-xs font-semibold text-biru-700 sm:block">{namaPeran}</span>
+            <span className="size-2 rounded-full bg-aksen-500 shadow-[0_0_10px_2px_rgba(184,94,46,.55)]" />
+            <p className="text-sm font-bold tracking-tight text-zaitun-950">{halaman}</p>
+            <span className="ml-auto hidden rounded-full bg-zaitun-50 px-3 py-1 text-xs font-semibold text-zaitun-700 sm:block">{namaPeran}</span>
             <Link href="/app/profil" aria-label="Profil" className="ml-auto sm:ml-0">{avatar}</Link>
           </div>
         </div>

@@ -54,7 +54,7 @@ export default async function AHP({ searchParams }: { searchParams: Promise<{ ta
             {(model.data ?? []).map((m) => {
               const b = (bobot.data ?? []).filter((x) => x.id_model === m.id);
               return (
-                <Card key={m.id} className="transition hover:border-biru-300">
+                <Card key={m.id} className="transition hover:border-zaitun-300">
                   <Link href={`/app/ahp/${m.id}`} className="block p-5">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-semibold">{m.nama_model}</span>
@@ -67,7 +67,7 @@ export default async function AHP({ searchParams }: { searchParams: Promise<{ ta
                       <div className="mt-3 flex h-3 overflow-hidden rounded-full">
                         {(kriteria.data ?? []).map((k, i) => {
                           const w = Number(b.find((x) => x.id_kriteria === k.id)?.bobot ?? 0);
-                          return <div key={k.id} title={`${k.nama}: ${(w * 100).toFixed(2)}%`} style={{ width: `${w * 100}%`, background: ["#1e3a5f", "#e07a1f", "#436d9f", "#a24814", "#97b2d2"][i % 5] }} />;
+                          return <div key={k.id} title={`${k.nama}: ${(w * 100).toFixed(2)}%`} style={{ width: `${w * 100}%`, background: ["#5b3a2e", "#b85e2e", "#6b8e5a", "#833f1f", "#abc09d"][i % 5] }} />;
                         })}
                       </div>
                     )}

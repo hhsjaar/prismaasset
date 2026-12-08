@@ -29,7 +29,7 @@ export default async function Laporan() {
                 const r = (rab ?? []).find((x) => x.id_gedung === g.id && x.status === "final");
                 return (
                   <tr key={g.id}>
-                    <Td><Link href={`/app/gedung/${g.id}`} className="font-semibold text-biru-700 hover:underline">{g.nama_gedung}</Link><span className="block text-xs text-beton-500">{g.kode_gedung}</span></Td>
+                    <Td><Link href={`/app/gedung/${g.id}`} className="font-semibold text-zaitun-700 hover:underline">{g.nama_gedung}</Link><span className="block text-xs text-beton-500">{g.kode_gedung}</span></Td>
                     <Td className="tabular text-right">{i.length}</Td>
                     <Td>{tanggal(i[0]?.tanggal)}</Td>
                     {["R", "S", "B"].map((k) => <Td key={k} className="tabular text-right">{t.filter((x) => x.kode_tingkat === k).length}</Td>)}
@@ -50,13 +50,13 @@ export default async function Laporan() {
             <tbody>
               {rab.map((r) => (
                 <tr key={r.id}>
-                  <Td><Link href={`/app/inspeksi/${r.id_inspeksi}/rab/${r.id}`} className="font-semibold text-biru-700 hover:underline">{r.nomor_rab}</Link></Td>
+                  <Td><Link href={`/app/inspeksi/${r.id_inspeksi}/rab/${r.id}`} className="font-semibold text-zaitun-700 hover:underline">{r.nomor_rab}</Link></Td>
                   <Td>{r.nama_gedung}</Td>
                   <Td className="text-xs">{r.kode_inspeksi} · {tanggal(r.tanggal_inspeksi)}</Td>
                   <Td><Badge tone={toneStatus(r.status)}>{label(r.status)}</Badge></Td>
                   <Td className="tabular text-right font-semibold">{rupiah(r.total_rab)}</Td>
                   <Td className="tabular text-right">{r.jumlah_item}</Td>
-                  <Td><Link href={`/cetak/rab/${r.id}`} target="_blank" className="inline-flex items-center gap-1 text-sm text-biru-700 hover:underline"><Printer className="size-4" /> Cetak</Link></Td>
+                  <Td><Link href={`/cetak/rab/${r.id}`} target="_blank" className="inline-flex items-center gap-1 text-sm text-zaitun-700 hover:underline"><Printer className="size-4" /> Cetak</Link></Td>
                 </tr>
               ))}
             </tbody>

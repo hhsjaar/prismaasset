@@ -40,7 +40,7 @@ export default async function Prioritas({ params, searchParams }: { params: Prom
         />
         <div className="flex flex-wrap items-end gap-3 p-5">
           {(sesiList ?? []).map((s) => (
-            <Link key={s.id} href={`?sesi=${s.id}`} className={cx("rounded-lg border px-3 py-2 text-sm", s.id === sesiId ? "border-biru-500 bg-biru-50" : "border-beton-200 hover:bg-beton-50")}>
+            <Link key={s.id} href={`?sesi=${s.id}`} className={cx("rounded-lg border px-3 py-2 text-sm", s.id === sesiId ? "border-zaitun-500 bg-zaitun-50" : "border-beton-200 hover:bg-beton-50")}>
               <span className="font-semibold">Sesi v{s.versi_sesi}</span> <Badge tone={toneStatus(s.status)} className="ml-1">{label(s.status)}</Badge>
               <span className="block text-xs text-beton-500">{(s.ahp_model as unknown as { nama_model: string; versi: number })?.nama_model} v{(s.ahp_model as unknown as { versi: number })?.versi} · {tanggal(s.tanggal)}</span>
             </Link>
@@ -74,7 +74,7 @@ export default async function Prioritas({ params, searchParams }: { params: Prom
                     return (
                       <tr key={a.id_temuan} className={cx(!a.status_ikut_penilaian && "opacity-50")}>
                         <Td>A{a.urutan_alternatif}</Td>
-                        <Td><Link href={`/app/inspeksi/${id}/temuan/${a.id_temuan}`} className="font-semibold text-biru-700 hover:underline">{x?.kode}</Link> <span className="text-sm">{x?.nama_jenis} · {x?.nama_komponen}</span><p className="text-xs text-beton-500">{x?.nama_area}{x?.nama_ruang ? ` / ${x.nama_ruang}` : ""}{a.alasan_dikecualikan ? ` · dikecualikan: ${a.alasan_dikecualikan}` : ""}</p></Td>
+                        <Td><Link href={`/app/inspeksi/${id}/temuan/${a.id_temuan}`} className="font-semibold text-zaitun-700 hover:underline">{x?.kode}</Link> <span className="text-sm">{x?.nama_jenis} · {x?.nama_komponen}</span><p className="text-xs text-beton-500">{x?.nama_area}{x?.nama_ruang ? ` / ${x.nama_ruang}` : ""}{a.alasan_dikecualikan ? ` · dikecualikan: ${a.alasan_dikecualikan}` : ""}</p></Td>
                         <Td><Badge tone={toneTingkat(x?.kode_tingkat)}>{x?.nama_tingkat}</Badge></Td>
                         <Td className="tabular text-right">{persen(x?.persentase_kerusakan)}</Td>
                         <Td>
@@ -98,7 +98,7 @@ export default async function Prioritas({ params, searchParams }: { params: Prom
                 {r.kriteria.map((k, j) => {
                   const p = r.perKriteria[j];
                   return (
-                    <Link key={k.id} href={q({ k: k.id })} className={cx("flex items-center gap-2 rounded-md px-2 py-1.5 text-sm", k.id === kId ? "bg-biru-50" : "hover:bg-beton-50")}>
+                    <Link key={k.id} href={q({ k: k.id })} className={cx("flex items-center gap-2 rounded-md px-2 py-1.5 text-sm", k.id === kId ? "bg-zaitun-50" : "hover:bg-beton-50")}>
                       <span className="w-32 shrink-0 truncate font-medium">{k.nama}</span>
                       <span className="tabular w-14 text-right">{(r.W[j] * 100).toFixed(1)}%</span>
                       <span className="ml-auto">

@@ -25,7 +25,7 @@ export function Toaster() {
   return (
     <div aria-live="polite" className="no-print pointer-events-none fixed inset-x-4 bottom-4 z-[60] flex flex-col items-end gap-2">
       {items.map((t) => (
-        <p key={t.id} className="muncul flex max-w-sm items-start gap-2.5 rounded-2xl border border-white/10 bg-biru-950/95 px-4 py-3 text-sm text-white shadow-2xl shadow-biru-950/30">
+        <p key={t.id} className="muncul flex max-w-sm items-start gap-2.5 rounded-2xl border border-white/10 bg-zaitun-950/95 px-4 py-3 text-sm text-white shadow-2xl shadow-zaitun-950/30">
           {t.galat ? <AlertTriangle className="mt-0.5 size-4 shrink-0 text-red-400" /> : <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-400" />}
           <span className={cx(t.galat && "text-red-100")}>{t.teks}</span>
         </p>

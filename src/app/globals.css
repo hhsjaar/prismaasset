@@ -1,45 +1,58 @@
 @import "tailwindcss";
 
-/* PRISMA — palet teknik sipil:
-   biru cetak-biru (blueprint navy) untuk struktur & navigasi,
-   abu beton (stone) untuk permukaan, aksen kuning-oranye keselamatan (safety amber). */
+/* PRISMA — palet Olive · Choco · Beige · Rust:
+   zaitun (#6B8E5A) warna utama, coklat (#5B3A2E) permukaan gelap,
+   beton netral krem (#EADCC8), aksen karat (#B85E2E). */
 @theme {
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-tangan: var(--font-kalam), ui-rounded, cursive;
 
-  --color-biru-50: #f1f5fa;
-  --color-biru-100: #e0e9f3;
-  --color-biru-200: #c3d3e6;
-  --color-biru-300: #97b2d2;
-  --color-biru-400: #648bb8;
-  --color-biru-500: #436d9f;
-  --color-biru-600: #335684;
-  --color-biru-700: #2a466b;
-  --color-biru-800: #1e3a5f;
-  --color-biru-900: #172b46;
-  --color-biru-950: #0e1b2e;
+  --color-zaitun-50: #f3f6f0;
+  --color-zaitun-100: #e6ede0;
+  --color-zaitun-200: #cddac3;
+  --color-zaitun-300: #abc09d;
+  --color-zaitun-400: #8ba77a;
+  --color-zaitun-500: #6b8e5a;
+  --color-zaitun-600: #577549;
+  --color-zaitun-700: #465e3b;
+  --color-zaitun-800: #384a30;
+  --color-zaitun-900: #2c3a27;
+  --color-zaitun-950: #1b2418;
 
-  --color-aksen-50: #fff7ed;
-  --color-aksen-100: #feecd3;
-  --color-aksen-200: #fcd4a6;
-  --color-aksen-300: #f9b46e;
-  --color-aksen-400: #f08c3a;
-  --color-aksen-500: #e07a1f;
-  --color-aksen-600: #c45f15;
-  --color-aksen-700: #a24814;
-  --color-aksen-800: #833a18;
-  --color-aksen-900: #6b3117;
+  --color-coklat-50: #f8f3f0;
+  --color-coklat-100: #eee3dd;
+  --color-coklat-200: #dcc6bb;
+  --color-coklat-300: #c4a091;
+  --color-coklat-400: #a57a68;
+  --color-coklat-500: #8a5e4c;
+  --color-coklat-600: #704a3b;
+  --color-coklat-700: #653f32;
+  --color-coklat-800: #5b3a2e;
+  --color-coklat-900: #452b22;
+  --color-coklat-950: #2e1c16;
 
-  --color-beton-50: #f8f7f5;
-  --color-beton-100: #f0eeea;
-  --color-beton-200: #e2ded7;
-  --color-beton-300: #cdc7bd;
-  --color-beton-400: #a9a196;
-  --color-beton-500: #8a8277;
-  --color-beton-600: #6e675e;
-  --color-beton-700: #58534c;
-  --color-beton-800: #3b3833;
-  --color-beton-900: #262421;
+  --color-aksen-50: #fbf3ee;
+  --color-aksen-100: #f6e2d6;
+  --color-aksen-200: #ecc2ab;
+  --color-aksen-300: #df9d78;
+  --color-aksen-400: #cd7b4b;
+  --color-aksen-500: #b85e2e;
+  --color-aksen-600: #a04f25;
+  --color-aksen-700: #833f1f;
+  --color-aksen-800: #6a341d;
+  --color-aksen-900: #582d1b;
+
+  --color-beton-50: #faf6ef;
+  --color-beton-100: #f4ede1;
+  --color-beton-200: #eadcc8;
+  --color-beton-300: #dac7ad;
+  --color-beton-400: #ab9783;
+  --color-beton-500: #857263;
+  --color-beton-600: #695749;
+  --color-beton-700: #54443a;
+  --color-beton-800: #3d3029;
+  --color-beton-900: #2a1f1a;
 }
 
 @layer base {
@@ -49,51 +62,41 @@
   .tabular { font-variant-numeric: tabular-nums; }
 }
 
-/* latar grid cetak-biru */
+/* latar grid cetak-biru, bernuansa coklat */
 .bg-blueprint {
-  background-color: var(--color-biru-900);
+  background-color: var(--color-coklat-900);
   background-image:
-    linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px),
-    linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+    linear-gradient(rgba(234,220,200,.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(234,220,200,.07) 1px, transparent 1px),
+    linear-gradient(rgba(234,220,200,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(234,220,200,.035) 1px, transparent 1px);
   background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
 }
 
-/* ---------- panel aplikasi: permukaan dingin, cahaya lembut, grid tipis ---------- */
+/* ---------- panel aplikasi: permukaan krem, cahaya lembut, grid tipis ---------- */
 .panel {
-  --color-beton-50: #f7f9fc;
-  --color-beton-100: #eef2f8;
-  --color-beton-200: #e1e7f0;
-  --color-beton-300: #cbd4e2;
-  --color-beton-400: #94a1b8;
-  --color-beton-500: #6b7890;
-  --color-beton-600: #4f5b72;
-  --color-beton-700: #3a455a;
-  --color-beton-800: #252e40;
-  --color-beton-900: #141b2b;
   color: var(--color-beton-900);
-  background-color: #f3f6fb;
+  background-color: #f7f2e9;
   background-image:
-    radial-gradient(60rem 30rem at 100% -5%, rgba(67,109,159,.16), transparent 60%),
-    radial-gradient(40rem 24rem at 15% -10%, rgba(240,140,58,.10), transparent 60%),
-    linear-gradient(rgba(30,58,95,.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(30,58,95,.035) 1px, transparent 1px);
+    radial-gradient(60rem 30rem at 100% -5%, rgba(107,142,90,.16), transparent 60%),
+    radial-gradient(40rem 24rem at 15% -10%, rgba(184,94,46,.10), transparent 60%),
+    linear-gradient(rgba(91,58,46,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(91,58,46,.035) 1px, transparent 1px);
   background-size: auto, auto, 32px 32px, 32px 32px;
   background-attachment: fixed;
 }
 
 .sidebar {
-  background-color: var(--color-biru-950);
+  background-color: var(--color-coklat-950);
   background-image:
-    radial-gradient(18rem 14rem at 0% 0%, rgba(100,139,184,.35), transparent 70%),
-    radial-gradient(16rem 14rem at 100% 100%, rgba(224,122,31,.18), transparent 70%),
-    linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+    radial-gradient(18rem 14rem at 0% 0%, rgba(107,142,90,.35), transparent 70%),
+    radial-gradient(16rem 14rem at 100% 100%, rgba(184,94,46,.28), transparent 70%),
+    linear-gradient(rgba(234,220,200,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(234,220,200,.04) 1px, transparent 1px);
   background-size: auto, auto, 24px 24px, 24px 24px;
 }
 
-.modal::backdrop { background: rgba(14,27,46,.55); backdrop-filter: blur(6px); }
+.modal::backdrop { background: rgba(46,28,22,.55); backdrop-filter: blur(6px); }
 .modal[open] { animation: muncul .22s cubic-bezier(.2,.8,.2,1); }
 .muncul { animation: muncul .22s cubic-bezier(.2,.8,.2,1); }
 @keyframes muncul { from { opacity: 0; transform: translateY(12px) scale(.98); } }

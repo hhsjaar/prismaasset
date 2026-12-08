@@ -98,7 +98,7 @@ export default async function Model({ params, searchParams }: { params: Promise<
                 {r.kriteria.map((k, i) => (
                   <div key={k.id} className="flex items-center gap-2 text-sm">
                     <span className="w-36 shrink-0 truncate">{k.nama}</span>
-                    <div className="h-2 flex-1 rounded-full bg-beton-200"><div className="h-full rounded-full bg-biru-700" style={{ width: `${r.agregat!.hasil.bobot[i] * 100}%` }} /></div>
+                    <div className="h-2 flex-1 rounded-full bg-beton-200"><div className="h-full rounded-full bg-zaitun-700" style={{ width: `${r.agregat!.hasil.bobot[i] * 100}%` }} /></div>
                     <span className="tabular w-16 text-right font-semibold">{(r.agregat!.hasil.bobot[i] * 100).toFixed(2)}%</span>
                   </div>
                 ))}

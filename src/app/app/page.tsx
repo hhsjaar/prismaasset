@@ -8,7 +8,7 @@ import { ModalInspeksiBaru } from "./inspeksi/form-inspeksi";
 
 export const metadata = { title: "Dasbor" };
 
-const WARNA: Record<string, string> = { R: "#f9b46e", S: "#e07a1f", B: "#b91c1c" };
+const WARNA: Record<string, string> = { R: "#df9d78", S: "#b85e2e", B: "#8f2d1c" };
 
 export default async function Dasbor({ searchParams }: { searchParams: Promise<{ akses?: string }> }) {
   const { supabase, profil } = await wajib();
@@ -36,14 +36,14 @@ export default async function Dasbor({ searchParams }: { searchParams: Promise<{
 
   return (
     <>
-      <section className="sidebar relative mb-6 overflow-hidden rounded-3xl px-6 py-7 text-white shadow-xl shadow-biru-950/20 sm:px-8 sm:py-9">
+      <section className="sidebar relative mb-6 overflow-hidden rounded-3xl px-6 py-7 text-white shadow-xl shadow-zaitun-950/20 sm:px-8 sm:py-9">
         <div aria-hidden className="absolute -right-10 -top-16 size-64 rounded-full border border-white/10" />
         <div aria-hidden className="absolute -right-2 -top-8 size-44 rounded-full border border-white/10" />
         <div className="relative flex flex-wrap items-end justify-between gap-5">
           <div className="min-w-0">
             <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-aksen-300">{tanggal(new Date().toISOString())}</p>
             <h1 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">Selamat datang, {profil.nama.split(" ")[0] || "Pengguna"}</h1>
-            <p className="mt-2 max-w-xl text-sm text-biru-200">Ringkasan kondisi gedung, temuan kerusakan, dan rencana biaya perawatan pada lingkup akses Anda.</p>
+            <p className="mt-2 max-w-xl text-sm text-zaitun-200">Ringkasan kondisi gedung, temuan kerusakan, dan rencana biaya perawatan pada lingkup akses Anda.</p>
           </div>
           {profil.peran === "user" && <ModalInspeksiBaru s={supabase} />}
         </div>
@@ -82,7 +82,7 @@ export default async function Dasbor({ searchParams }: { searchParams: Promise<{
             <tbody>
               {inspeksi.data.map((i) => (
                 <tr key={i.id} className="hover:bg-beton-50">
-                  <Td><Link href={`/app/inspeksi/${i.id}`} className="font-semibold text-biru-700 hover:underline">{i.kode}</Link></Td>
+                  <Td><Link href={`/app/inspeksi/${i.id}`} className="font-semibold text-zaitun-700 hover:underline">{i.kode}</Link></Td>
                   <Td>{(i.gedung as unknown as { nama_gedung: string } | null)?.nama_gedung}</Td>
                   <Td>{tanggal(i.tanggal)}</Td>
                   <Td><Badge tone={toneStatus(i.status)}>{label(i.status)}</Badge></Td>

@@ -44,10 +44,10 @@ export function Modal({
           className={cx("modal m-auto w-[calc(100%-1.5rem)] overflow-hidden rounded-3xl border border-white/60 bg-white p-0 text-left text-base font-normal normal-case tracking-normal text-beton-900 shadow-2xl", lebar[size])}
         >
           <div className="flex max-h-[min(88dvh,52rem)] flex-col">
-            <div className="h-1 shrink-0 bg-gradient-to-r from-biru-800 via-biru-400 to-aksen-500" />
+            <div className="h-1 shrink-0 bg-gradient-to-r from-zaitun-800 via-zaitun-400 to-aksen-500" />
             <header className="flex items-start justify-between gap-4 border-b border-beton-100 px-6 py-4">
               <div className="min-w-0">
-                <h2 id={judul} className="text-lg font-bold tracking-tight text-biru-900">{title}</h2>
+                <h2 id={judul} className="text-lg font-bold tracking-tight text-zaitun-900">{title}</h2>
                 {desc && <p className="mt-0.5 text-sm text-beton-500">{desc}</p>}
               </div>
               <button type="button" onClick={tutup} aria-label="Tutup" className="-mr-2 shrink-0 rounded-xl p-2 text-beton-400 transition hover:bg-beton-100 hover:text-beton-800">

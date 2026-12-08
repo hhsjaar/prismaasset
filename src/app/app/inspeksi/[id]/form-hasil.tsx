@@ -37,17 +37,17 @@ export function FormHasil({ idInspeksi, area, ruang, komponen }: { idInspeksi: n
       <div>
         <div className="mb-1 flex items-center justify-between">
           <span className="text-xs font-semibold uppercase tracking-wide text-beton-600">Komponen diperiksa</span>
-          <button type="button" className="text-xs font-medium text-biru-700 hover:underline" onClick={() => setPilih(pilih.size === komponen.length ? new Set() : new Set(komponen.map((k) => k.id)))}>
+          <button type="button" className="text-xs font-medium text-zaitun-700 hover:underline" onClick={() => setPilih(pilih.size === komponen.length ? new Set() : new Set(komponen.map((k) => k.id)))}>
             {pilih.size === komponen.length ? "Kosongkan" : "Pilih semua"}
           </button>
         </div>
         <div className="max-h-72 space-y-3 overflow-y-auto rounded-lg border border-beton-200 p-3">
           {kelompok.map(([kel, ks]) => (
             <div key={kel}>
-              <p className="mb-1 text-xs font-semibold text-biru-800">{kel}</p>
+              <p className="mb-1 text-xs font-semibold text-zaitun-800">{kel}</p>
               {ks.map((k) => (
                 <label key={k.id} className="flex items-start gap-2 py-0.5 text-sm">
-                  <input type="checkbox" name="id_komponen" value={k.id} checked={pilih.has(k.id)} onChange={() => toggle(k.id)} className="mt-0.5 size-4 accent-biru-700" />
+                  <input type="checkbox" name="id_komponen" value={k.id} checked={pilih.has(k.id)} onChange={() => toggle(k.id)} className="mt-0.5 size-4 accent-zaitun-700" />
                   <span>{k.nama_komponen}</span>
                 </label>
               ))}

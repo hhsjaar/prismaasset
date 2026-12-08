@@ -54,7 +54,7 @@ export default async function DetailGedung({ params, searchParams }: { params: P
                 <ActionForm action={ubahGedung}>
                   <input type="hidden" name="id" value={g.id} />
                   <FieldsGedung g={g} />
-                  <label className="mt-4 flex items-center gap-2 text-sm"><input type="checkbox" name="aktif" defaultChecked={g.aktif} className="size-4 accent-biru-700" /> Gedung aktif</label>
+                  <label className="mt-4 flex items-center gap-2 text-sm"><input type="checkbox" name="aktif" defaultChecked={g.aktif} className="size-4 accent-zaitun-700" /> Gedung aktif</label>
                   <div className="mt-5"><Submit className="w-full">Simpan perubahan</Submit></div>
                 </ActionForm>
               </Modal>
@@ -152,7 +152,7 @@ export default async function DetailGedung({ params, searchParams }: { params: P
               <tbody>
                 {insp.data.map((i) => (
                   <tr key={i.id} className="hover:bg-beton-50">
-                    <Td><Link className="font-semibold text-biru-700 hover:underline" href={`/app/inspeksi/${i.id}`}>{i.kode}</Link></Td>
+                    <Td><Link className="font-semibold text-zaitun-700 hover:underline" href={`/app/inspeksi/${i.id}`}>{i.kode}</Link></Td>
                     <Td>{tanggal(i.tanggal)}</Td><Td>{label(i.jenis_inspeksi)}</Td>
                     <Td><Badge tone={toneStatus(i.status)}>{label(i.status)}</Badge></Td>
                   </tr>

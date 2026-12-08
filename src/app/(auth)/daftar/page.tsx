@@ -8,7 +8,7 @@ export const metadata = { title: "Daftar" };
 export default function Daftar() {
   return (
     <div>
-      <h1 className="text-2xl font-bold text-biru-900">Buat akun</h1>
+      <h1 className="text-2xl font-bold text-zaitun-900">Buat akun</h1>
       <p className="mt-1 text-sm text-beton-500">
         Akun langsung aktif sebagai User/Operator. Data gedung tampil setelah Admin memberikan penugasan.
       </p>
@@ -22,7 +22,7 @@ export default function Daftar() {
         <Submit className="w-full" size="lg">Daftar</Submit>
       </ActionForm>
       <p className="mt-6 text-center text-sm text-beton-500">
-        Sudah punya akun? <Link href="/masuk" className="font-semibold text-biru-700 hover:underline">Masuk</Link>
+        Sudah punya akun? <Link href="/masuk" className="font-semibold text-zaitun-700 hover:underline">Masuk</Link>
       </p>
     </div>
   );

@@ -44,7 +44,7 @@ export default async function DetailTemuan({ params }: { params: Promise<{ id: s
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-xl font-bold text-biru-900">{t.kode}</h2>
+        <h2 className="text-xl font-bold text-zaitun-900">{t.kode}</h2>
         <Badge tone={toneTingkat(t.kode_tingkat)}>{t.nama_tingkat}</Badge>
         <Badge tone={toneStatus(t.status_cakupan)}>{label(t.status_cakupan)}</Badge>
         <Badge tone={toneStatus(t.status_validasi)}>Validasi: {label(t.status_validasi)}</Badge>
@@ -193,7 +193,7 @@ export default async function DetailTemuan({ params }: { params: Promise<{ id: s
                 <div className="space-y-3">
                   {rekom.length === 0 && <Alert tone="aksen">Matriks belum memiliki rekomendasi untuk kombinasi jenis × tingkat ini. Pilih metode secara manual dari Data Acuan.</Alert>}
                   {rekom.map((m) => (
-                    <ActionForm key={m.metode.kode_metode} action={buatRencana} className="rounded-2xl border border-beton-200 p-4 transition hover:border-biru-300">
+                    <ActionForm key={m.metode.kode_metode} action={buatRencana} className="rounded-2xl border border-beton-200 p-4 transition hover:border-zaitun-300">
                       <input type="hidden" name="id_temuan" value={t.id} /><input type="hidden" name="id_inspeksi" value={id} />
                       <input type="hidden" name="kode_metode" value={m.metode.kode_metode} />
                       <input type="hidden" name="langkah_perbaikan" value={m.metode.langkah_kerja ?? ""} />

@@ -51,7 +51,7 @@ export default async function InspeksiList({ searchParams }: { searchParams: Pro
                 const g = i.gedung as unknown as { kode_gedung: string; nama_gedung: string };
                 return (
                   <tr key={i.id} className="hover:bg-beton-50">
-                    <Td><Link href={`/app/inspeksi/${i.id}`} className="font-semibold text-biru-700 hover:underline">{i.kode}</Link></Td>
+                    <Td><Link href={`/app/inspeksi/${i.id}`} className="font-semibold text-zaitun-700 hover:underline">{i.kode}</Link></Td>
                     <Td><span className="font-medium">{g?.nama_gedung}</span> <span className="text-xs text-beton-500">{g?.kode_gedung}</span></Td>
                     <Td>{tanggal(i.tanggal)}</Td>
                     <Td>{label(i.jenis_inspeksi)}</Td>

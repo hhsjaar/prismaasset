@@ -56,9 +56,9 @@ export function PairwiseForm({
           return (
             <div key={`${i}-${j}`} className="rounded-lg border border-beton-200 p-3">
               <div className="mb-2 flex items-center justify-between gap-3 text-sm">
-                <span className={cx("min-w-0 flex-1 truncate font-medium", v !== undefined && v > 1 && "text-biru-800")}>{labels[i]}</span>
+                <span className={cx("min-w-0 flex-1 truncate font-medium", v !== undefined && v > 1 && "text-zaitun-800")}>{labels[i]}</span>
                 <span className="text-xs text-beton-400">vs</span>
-                <span className={cx("min-w-0 flex-1 truncate text-right font-medium", v !== undefined && v < -1 && "text-biru-800")}>{labels[j]}</span>
+                <span className={cx("min-w-0 flex-1 truncate text-right font-medium", v !== undefined && v < -1 && "text-zaitun-800")}>{labels[j]}</span>
               </div>
               <div className="grid grid-cols-[repeat(17,minmax(0,1fr))] gap-0.5">
                 {OPSI.map((o) => {
@@ -73,7 +73,7 @@ export function PairwiseForm({
                       onClick={() => setNilai((p) => ({ ...p, [`${i}-${j}`]: o }))}
                       className={cx(
                         "h-8 rounded text-[11px] font-semibold tabular-nums transition sm:h-9 sm:text-xs",
-                        aktif ? (o === 1 ? "bg-beton-700 text-white" : "bg-biru-800 text-white") : o === 1 ? "bg-beton-200 text-beton-700 hover:bg-beton-300" : "bg-beton-100 text-beton-600 hover:bg-biru-100",
+                        aktif ? (o === 1 ? "bg-beton-700 text-white" : "bg-zaitun-800 text-white") : o === 1 ? "bg-beton-200 text-beton-700 hover:bg-beton-300" : "bg-beton-100 text-beton-600 hover:bg-zaitun-100",
                         terkunci && "cursor-not-allowed opacity-70",
                       )}
                     >

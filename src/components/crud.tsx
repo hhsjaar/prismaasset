@@ -21,7 +21,7 @@ function Isian({ e, k, row, tetap, opsi }: { e: Entitas; k: KunciEntitas; row?: 
         if (c.t === "check") {
           return (
             <label key={c.n} className="flex items-center gap-2 text-sm sm:col-span-2">
-              <input type="checkbox" name={c.n} defaultChecked={!!nilai} className="size-4 accent-biru-700" /> {c.l}
+              <input type="checkbox" name={c.n} defaultChecked={!!nilai} className="size-4 accent-zaitun-700" /> {c.l}
             </label>
           );
         }

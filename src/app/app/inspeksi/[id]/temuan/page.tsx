@@ -48,7 +48,7 @@ export default async function DaftarTemuan({ params, searchParams }: { params: P
                 const r = rp.get(x.id);
                 return (
                   <tr key={x.id} className="hover:bg-beton-50">
-                    <Td><Link href={`/app/inspeksi/${id}/temuan/${x.id}`} className="font-semibold text-biru-700 hover:underline">{x.kode}</Link></Td>
+                    <Td><Link href={`/app/inspeksi/${id}/temuan/${x.id}`} className="font-semibold text-zaitun-700 hover:underline">{x.kode}</Link></Td>
                     <Td><p className="font-medium">{x.nama_komponen}</p><p className="text-xs text-beton-500">{x.kode_area}{x.nama_ruang ? ` / ${x.nama_ruang}` : ""}</p></Td>
                     <Td>
                       <span className="flex items-center gap-1">{x.nama_jenis}{x.indikasi_struktural && <AlertTriangle className="size-3.5 text-aksen-600" />}</span>
