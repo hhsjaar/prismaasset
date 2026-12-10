@@ -7,7 +7,7 @@ import { label, persen, rupiah, tanggal } from "@/lib/format";
 export const metadata = { title: "Laporan" };
 
 export default async function Laporan() {
-  const { supabase } = await wajib(["admin", "user"]);
+  const { supabase } = await wajib();
   const [{ data: gedung }, { data: temuan }, { data: rab }, { data: insp }] = await Promise.all([
     supabase.from("gedung").select("id,kode_gedung,nama_gedung,luas_lantai_m2").order("nama_gedung"),
     supabase.from("v_temuan").select("id_gedung,kode_tingkat,status_cakupan"),

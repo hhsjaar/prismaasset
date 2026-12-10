@@ -41,7 +41,7 @@ export async function FormInspeksi({ s, gedungAwal }: { s: SupabaseClient; gedun
 
 export function ModalInspeksiBaru({ s, className }: { s: SupabaseClient; className?: string }) {
   return (
-    <Modal variant="aksen" size="lg" className={className} trigger={<><Plus className="size-4" /> Inspeksi baru</>} title="Inspeksi baru" desc="Kode dibuat otomatis. Teknisi harus memiliki penugasan aktif pada gedung yang sama.">
+    <Modal variant="aksen" size="lg" className={className} trigger={<><Plus className="size-4" /> Inspeksi baru</>} title="Inspeksi baru" desc="Kode dibuat otomatis.">
       <FormInspeksi s={s} />
     </Modal>
   );

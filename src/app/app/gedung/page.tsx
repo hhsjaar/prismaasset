@@ -18,7 +18,7 @@ export default async function GedungPage() {
     <>
       <PageHeader
         title="Gedung"
-        desc={admin ? "Data induk gedung, area, ruang, dan penugasan pengguna." : "Gedung yang ditugaskan kepada Anda."}
+        desc={admin ? "Data induk gedung, area, ruang, dan penugasan pengguna." : profil.peran === "teknisi" ? "Seluruh gedung beserta area dan ruangnya." : "Gedung yang ditugaskan kepada Anda."}
         action={admin && (
           <Modal size="lg" variant="aksen" trigger={<><Plus className="size-4" /> Tambah gedung</>} title="Gedung baru">
             <ActionForm action={tambahGedung}>
@@ -53,7 +53,7 @@ export default async function GedungPage() {
           ))}
         </div>
       ) : (
-        <Card><Empty icon={<Building2 />} title="Belum ada gedung" desc={admin ? "Tambahkan gedung pertama." : "Anda belum memiliki penugasan gedung aktif. Hubungi Admin."} /></Card>
+        <Card><Empty icon={<Building2 />} title="Belum ada gedung" desc={admin ? "Tambahkan gedung pertama." : profil.peran === "teknisi" ? "Gedung yang didaftarkan Admin akan tampil di sini." : "Anda belum memiliki penugasan gedung aktif. Hubungi Admin."} /></Card>
       )}
     </>
   );

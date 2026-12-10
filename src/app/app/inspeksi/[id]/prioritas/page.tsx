@@ -13,7 +13,8 @@ import { aturAlternatif, buatSesi, finalkanSesi, hapusSesi, hitungSimpanSesi, is
 export default async function Prioritas({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ sesi?: string; k?: string; pakar?: string }> }) {
   const { id } = await params;
   const sp = await searchParams;
-  const { supabase } = await wajib(["admin", "user"]);
+  const { supabase, profil } = await wajib();
+  const lihatSaja = profil.peran === "teknisi";
   const [{ data: sesiList }, { data: model }, { data: pakar }, { data: temuan }] = await Promise.all([
     supabase.from("ahp_sesi").select("*, ahp_model(nama_model,versi)").eq("id_inspeksi", id).order("versi_sesi", { ascending: false }),
     supabase.from("ahp_model").select("id,nama_model,versi").eq("status", "tervalidasi").order("dibuat", { ascending: false }),
@@ -48,7 +49,7 @@ export default async function Prioritas({ params, searchParams }: { params: Prom
               <span className="block text-xs text-beton-500">{(s.ahp_model as unknown as { nama_model: string; versi: number })?.nama_model} v{(s.ahp_model as unknown as { versi: number })?.versi} · {tanggal(s.tanggal)}</span>
             </Link>
           ))}
-          {model?.length ? (
+          {lihatSaja ? null : model?.length ? (
             dalam > 0 ? (
               <Modal size="sm" variant="aksen" trigger={<><Plus className="size-4" /> Buat sesi baru</>} title="Sesi penilaian baru">
                 <ActionForm action={buatSesi} className="space-y-3">
@@ -81,7 +82,7 @@ export default async function Prioritas({ params, searchParams }: { params: Prom
                         <Td><Badge tone={toneTingkat(x?.kode_tingkat)}>{x?.nama_tingkat}</Badge></Td>
                         <Td className="tabular text-right">{persen(x?.persentase_kerusakan)}</Td>
                         <Td>
-                          {!final && (
+                          {!final && !lihatSaja && (
                             <ActionForm action={aturAlternatif} hideMessage>
                               <input type="hidden" name="id_sesi" value={sesiId} /><input type="hidden" name="id_temuan" value={a.id_temuan} /><input type="hidden" name="id_inspeksi" value={id} />
                               <input type="hidden" name="ikut" value={a.status_ikut_penilaian ? "0" : "1"} />
@@ -154,7 +155,7 @@ export default async function Prioritas({ params, searchParams }: { params: Prom
                     awal={milik?.pasangan ?? []}
                     action={simpanPerbandinganTemuan}
                     hidden={{ id_sesi: sesiId, id_kriteria: kId, id_pakar: pId, id_inspeksi: id }}
-                    terkunci={final}
+                    terkunci={final || lihatSaja}
                     judulKiri="Lebih prioritas"
                   />
                 )}
@@ -162,7 +163,7 @@ export default async function Prioritas({ params, searchParams }: { params: Prom
             </Card>
           )}
 
-          {r.altIds.length < 2 && (
+          {r.altIds.length < 2 && !lihatSaja && (
             <Card>
               <CardHeader
                 title="Perbandingan temuan belum bisa diisi"
@@ -178,7 +179,7 @@ export default async function Prioritas({ params, searchParams }: { params: Prom
             <CardHeader
               title="Sintesis & peringkat prioritas"
               desc="Skor global Sᵢ = Σ Wⱼ · wᵢⱼ"
-              action={!final && (
+              action={!final && !lihatSaja && (
                 <div className="flex flex-wrap gap-2">
                   <ActionForm action={isiOtomatis}>
                     <input type="hidden" name="id_sesi" value={sesiId} /><input type="hidden" name="id_inspeksi" value={id} />

@@ -57,7 +57,7 @@ export default async function Dasbor({ searchParams }: { searchParams: Promise<{
         </div>
       )}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat label="Gedung" value={gedung.count ?? 0} sub="dalam lingkup penugasan" icon={<Building2 className="size-5" />} />
+        <Stat label="Gedung" value={gedung.count ?? 0} sub={profil.peran === "user" ? "dalam lingkup penugasan" : "terdaftar"} icon={<Building2 className="size-5" />} />
         <Stat label="Inspeksi" value={jumlahInspeksi ?? 0} sub="seluruh periode" icon={<ClipboardList className="size-5" />} />
         <Stat label="Temuan kerusakan" value={t.length} sub={kajian ? `${kajian} perlu kajian lanjutan` : "tercatat"} icon={<AlertTriangle className="size-5" />} tone="aksen" />
         <Stat label="RAB final" value={rupiah(totalRab)} sub={`${rabFinal.length} dokumen`} icon={<Wallet className="size-5" />} tone="hijau" />
@@ -91,7 +91,7 @@ export default async function Dasbor({ searchParams }: { searchParams: Promise<{
             </tbody>
           </Table>
         ) : (
-          <Empty icon={<ClipboardList />} title="Belum ada inspeksi" desc={profil.peran === "teknisi" ? "Anda belum ditugaskan pada inspeksi mana pun." : profil.peran === "admin" ? "Inspeksi dibuat oleh Operator pada gedung yang ditugaskan." : "Mulai inspeksi pertama pada gedung yang ditugaskan."} />
+          <Empty icon={<ClipboardList />} title="Belum ada inspeksi" desc={profil.peran === "teknisi" ? "Inspeksi yang dibuat Operator akan tampil di sini." : profil.peran === "admin" ? "Inspeksi dibuat oleh Operator pada gedung yang ditugaskan." : "Mulai inspeksi pertama pada gedung yang ditugaskan."} />
         )}
       </Card>
       <p className="mt-6 flex items-start gap-2 text-xs text-beton-500">

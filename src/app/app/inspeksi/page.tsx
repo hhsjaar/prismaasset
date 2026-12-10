@@ -28,7 +28,7 @@ export default async function InspeksiList({ searchParams }: { searchParams: Pro
     <>
       <PageHeader
         title="Inspeksi"
-        desc={profil.peran === "teknisi" ? "Inspeksi yang ditugaskan kepada Anda." : "Kegiatan pemeriksaan kondisi komponen arsitektural per gedung."}
+        desc={profil.peran === "teknisi" ? "Seluruh inspeksi. Anda dapat mengubah data temuan." : "Kegiatan pemeriksaan kondisi komponen arsitektural per gedung."}
         action={profil.peran === "user" && <ModalInspeksiBaru s={supabase} />}
       />
       <form className="mb-4 flex flex-wrap gap-2">

@@ -2,7 +2,7 @@ import { Dasar } from "@/components/dasar";
 import { Aksi, Ubah } from "@/components/crud";
 import { Modal } from "@/components/modal";
 import { notFound } from "next/navigation";
-import { AlertTriangle, Calculator, Camera, ClipboardPen, Pencil, Plus, Trash2, Wand2 } from "lucide-react";
+import { AlertTriangle, Calculator, Camera, Pencil, Plus, Trash2, Wand2 } from "lucide-react";
 import { wajib } from "@/lib/auth";
 import { hargaItems } from "@/lib/harga";
 import { ActionForm, Submit } from "@/components/form";
@@ -79,10 +79,10 @@ export default async function DetailTemuan({ params }: { params: Promise<{ id: s
                     <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" name="indikasi_struktural" defaultChecked={t.indikasi_struktural} className="size-4 accent-aksen-600" /> Indikasi struktural (otomatis diarahkan ke kajian lanjutan)</label>
                     <div className="sm:col-span-2"><Submit className="w-full">Simpan perubahan</Submit></div>
                   </ActionForm>
-                  <ActionForm action={hapusTemuan} className="mt-4 border-t border-beton-100 pt-3">
+                  {!teknisi && <ActionForm action={hapusTemuan} className="mt-4 border-t border-beton-100 pt-3">
                     <input type="hidden" name="id" value={t.id} /><input type="hidden" name="id_inspeksi" value={id} />
                     <Submit size="sm" variant="ghost" className="text-red-600" confirm="Hapus temuan beserta pengukuran, foto, dan rencananya?"><Trash2 className="size-4" /> Hapus temuan</Submit>
-                  </ActionForm>
+                  </ActionForm>}
                 </Modal>
               }
             />
@@ -98,7 +98,7 @@ export default async function DetailTemuan({ params }: { params: Promise<{ id: s
             <CardHeader
               title="Pengukuran"
               desc="Persentase kerusakan = Σ nilai rusak / Σ nilai total × 100% (dimensi luas diutamakan)."
-              action={
+              action={!teknisi && (
                 <Modal btnSize="sm" variant="outline" trigger={<><Plus className="size-3.5" /> Tambah</>} title="Tambah pengukuran">
                   <ActionForm action={tambahPengukuran} className="grid gap-3 sm:grid-cols-2">
                     <input type="hidden" name="id_temuan" value={t.id} /><input type="hidden" name="id_inspeksi" value={id} />
@@ -109,7 +109,7 @@ export default async function DetailTemuan({ params }: { params: Promise<{ id: s
                     <div className="sm:col-span-2"><Submit className="w-full">Tambah</Submit></div>
                   </ActionForm>
                 </Modal>
-              }
+              )}
             />
             {ukur.data?.length ? (
               <Table>
@@ -120,12 +120,12 @@ export default async function DetailTemuan({ params }: { params: Promise<{ id: s
                       <Td>{label(u.nama_dimensi)}</Td><Td className="tabular text-right">{angka(u.nilai_asli, 4)}</Td><Td className="tabular text-right font-semibold">{angka(u.nilai_rusak, 4)}</Td>
                       <Td>{u.satuan}</Td><Td className="text-xs">{u.metode_ukur ?? "—"}</Td>
                       <Td>
-                        <Aksi><Ubah e="pengukuran" row={u} />
+                        {!teknisi && <Aksi><Ubah e="pengukuran" row={u} />
                         <ActionForm action={hapusPengukuran} hideMessage>
                           <input type="hidden" name="id" value={u.id} /><input type="hidden" name="id_inspeksi" value={id} />
                           <Submit size="sm" variant="ghost" confirm="Hapus pengukuran?"><Trash2 className="size-3.5" /></Submit>
                         </ActionForm>
-                        </Aksi>
+                        </Aksi>}
                       </Td>
                     </tr>
                   ))}
@@ -152,20 +152,8 @@ export default async function DetailTemuan({ params }: { params: Promise<{ id: s
                   {(rencanaAktif.metode as unknown as { status_validasi: string } | null)?.status_validasi !== "disetujui" && <Badge tone="aksen">Metode: usulan</Badge>}
                   {rencanaAktif.tanggal_pengesahan && <span className="text-xs text-beton-500">Disahkan {(rencanaAktif.pengesah as unknown as { nama: string } | null)?.nama} · {tanggal(rencanaAktif.tanggal_pengesahan)}</span>}
                 </div>
-                {teknisi ? (
-                  <>
-                    <Dl items={[["Analisis kerusakan", rencanaAktif.analisis_kerusakan], ["Estimasi waktu", rencanaAktif.estimasi_waktu], ["Langkah perbaikan", <span key="l" className="whitespace-pre-line">{rencanaAktif.langkah_perbaikan}</span>], ["Kompetensi", rencanaAktif.kompetensi], ["Masukan teknis", rencanaAktif.masukan_teknisi]]} />
-                    <Modal btnSize="sm" trigger={<><ClipboardPen className="size-3.5" /> Beri masukan</>} title="Masukan teknis">
-                      <ActionForm action={ubahRencana} className="space-y-3">
-                        <input type="hidden" name="id" value={rencanaAktif.id} /><input type="hidden" name="id_inspeksi" value={id} />
-                        <Field label="Masukan teknis"><Textarea name="masukan_teknisi" rows={5} defaultValue={rencanaAktif.masukan_teknisi ?? ""} /></Field>
-                        <Submit className="w-full">Kirim masukan</Submit>
-                      </ActionForm>
-                    </Modal>
-                  </>
-                ) : (
-                  <>
-                  <Dl items={[["Analisis kerusakan", rencanaAktif.analisis_kerusakan], ["Estimasi waktu", rencanaAktif.estimasi_waktu], ["Langkah perbaikan", <span key="l" className="whitespace-pre-line">{rencanaAktif.langkah_perbaikan}</span>], ["Kompetensi", rencanaAktif.kompetensi], ["Jumlah tenaga", rencanaAktif.jumlah_teknisi], ["Masukan teknisi", rencanaAktif.masukan_teknisi]]} />
+                <Dl items={[["Analisis kerusakan", rencanaAktif.analisis_kerusakan], ["Estimasi waktu", rencanaAktif.estimasi_waktu], ["Langkah perbaikan", <span key="l" className="whitespace-pre-line">{rencanaAktif.langkah_perbaikan}</span>], ["Kompetensi", rencanaAktif.kompetensi], ["Jumlah tenaga", rencanaAktif.jumlah_teknisi], ["Masukan teknisi", rencanaAktif.masukan_teknisi]]} />
+                {!teknisi && (
                   <Modal size="lg" btnSize="sm" trigger={<><Pencil className="size-3.5" /> Ubah rencana</>} title="Ubah rencana penanganan" desc={`Versi ${rencanaAktif.versi} · ${rencanaAktif.kode_metode}`}>
                   <ActionForm action={ubahRencana} className="grid gap-3 sm:grid-cols-2">
                     <input type="hidden" name="id" value={rencanaAktif.id} /><input type="hidden" name="id_inspeksi" value={id} />
@@ -184,7 +172,6 @@ export default async function DetailTemuan({ params }: { params: Promise<{ id: s
                     <div className="flex items-end"><Submit className="w-full">Simpan rencana</Submit></div>
                   </ActionForm>
                   </Modal>
-                  </>
                 )}
               </div>
             ) : <p className="px-5 py-4 text-sm text-beton-500">Belum ada rencana penanganan.</p>}
@@ -227,7 +214,7 @@ export default async function DetailTemuan({ params }: { params: Promise<{ id: s
                 </Modal>
               </div>
             )}
-            {!teknisi && rencana.data && rencana.data.length > 1 && (
+            {rencana.data && rencana.data.length > 1 && (
               <div className="border-t border-beton-100 px-5 py-3 text-xs text-beton-500">
                 Riwayat versi: {rencana.data.slice(1).map((r) => `v${r.versi} ${r.kode_metode} (${label(r.status_validasi)})`).join(" · ")}
               </div>
@@ -301,7 +288,7 @@ export default async function DetailTemuan({ params }: { params: Promise<{ id: s
                     <b className="tabular">{rupiah(totalEstimasi)}</b>
                   </div>
                 </div>
-              ) : <Empty title="QTO belum disusun" desc="Klik “Susun dari metode” untuk membentuk daftar volume pekerjaan." />}
+              ) : <Empty title="QTO belum disusun" desc={teknisi ? undefined : "Klik “Susun dari metode” untuk membentuk daftar volume pekerjaan."} />}
               {!teknisi && (
                 <div className="border-t border-beton-100 px-5 py-3">
                   <Modal btnSize="sm" variant="outline" trigger={<><Plus className="size-3.5" /> Tambah item manual</>} title="Tambah item pekerjaan manual">
@@ -331,11 +318,11 @@ export default async function DetailTemuan({ params }: { params: Promise<{ id: s
             <CardHeader
               title="Foto kondisi"
               desc={`${foto.data?.length ?? 0} foto`}
-              action={
+              action={!teknisi && (
                 <Modal size="sm" btnSize="sm" variant="outline" trigger={<><Camera className="size-3.5" /> Unggah</>} title="Unggah foto">
                   <UnggahFoto idInspeksi={Number(id)} idTemuan={t.id} />
                 </Modal>
-              }
+              )}
             />
             <div className="space-y-4 p-5">
               {foto.data?.length ? (
@@ -348,11 +335,11 @@ export default async function DetailTemuan({ params }: { params: Promise<{ id: s
                           <img src={urls[i].signedUrl} alt={f.keterangan ?? "Foto temuan"} className="aspect-square w-full object-cover" />
                         </a>
                       )}
-                      <figcaption className="flex items-center justify-between gap-1 p-1.5 text-[11px] leading-tight text-beton-600"><span>{label(f.jenis_foto)}{f.keterangan ? ` · ${f.keterangan}` : ""}</span><Ubah e="foto" row={f} /></figcaption>
-                      <ActionForm action={hapusFoto} hideMessage className="absolute right-1 top-1 opacity-0 transition group-hover:opacity-100">
+                      <figcaption className="flex items-center justify-between gap-1 p-1.5 text-[11px] leading-tight text-beton-600"><span>{label(f.jenis_foto)}{f.keterangan ? ` · ${f.keterangan}` : ""}</span>{!teknisi && <Ubah e="foto" row={f} />}</figcaption>
+                      {!teknisi && <ActionForm action={hapusFoto} hideMessage className="absolute right-1 top-1 opacity-0 transition group-hover:opacity-100">
                         <input type="hidden" name="id" value={f.id} /><input type="hidden" name="id_inspeksi" value={id} />
                         <Submit size="sm" variant="danger" confirm="Hapus foto?"><Trash2 className="size-3" /></Submit>
-                      </ActionForm>
+                      </ActionForm>}
                     </figure>
                   ))}
                 </div>

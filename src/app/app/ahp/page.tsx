@@ -15,7 +15,7 @@ export const metadata = { title: "Model AHP" };
 
 export default async function AHP({ searchParams }: { searchParams: Promise<{ tab?: string; divalidasi?: string }> }) {
   const { tab = "model", divalidasi } = await searchParams;
-  const { supabase, profil } = await wajib(["admin", "user"]);
+  const { supabase, profil } = await wajib();
   const admin = profil.peran === "admin";
   if (admin) await isiAwalAhp(supabase);
   const [model, kriteria, pakar, validasi, bobot, sesi] = await Promise.all([

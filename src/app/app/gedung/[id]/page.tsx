@@ -167,7 +167,7 @@ export default async function DetailGedung({ params, searchParams }: { params: P
           <Card>
             <CardHeader
               title="Penugasan pengguna"
-              desc="User dan Teknisi hanya dapat mengakses gedung dengan penugasan aktif."
+              desc="User/Operator hanya dapat mengakses gedung dengan penugasan aktif. Teknisi dapat melihat semua gedung."
               action={
                 <Modal size="sm" btnSize="sm" variant="aksen" trigger={<><Plus className="size-3.5" /> Tugaskan</>} title="Tugaskan pengguna">
                   <ActionForm action={tambahPenugasan} className="space-y-3">

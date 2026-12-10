@@ -7,7 +7,7 @@ export const metadata = { title: "Daftar" };
 
 const PERAN = [
   ["user", "Operator", "Membuat inspeksi, menyusun prioritas dan RAB."],
-  ["teknisi", "Teknisi", "Memeriksa lapangan dan mencatat temuan."],
+  ["teknisi", "Teknisi", "Melihat seluruh data dan memperbarui data temuan."],
 ] as const;
 
 export default function Daftar() {
@@ -15,7 +15,7 @@ export default function Daftar() {
     <div>
       <h1 className="font-judul text-2xl font-semibold text-zaitun-900">Buat akun</h1>
       <p className="mt-1 text-sm text-beton-500">
-        Pilih peran Anda, akun langsung aktif tanpa persetujuan Admin. Data gedung tampil setelah ada penugasan gedung.
+        Pilih peran Anda, akun langsung aktif tanpa persetujuan Admin. Operator memerlukan penugasan gedung dari Admin.
       </p>
       <ActionForm action={daftar} className="mt-6 space-y-4">
         <fieldset>

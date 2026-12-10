@@ -10,7 +10,8 @@ import { FormTemuan } from "./form-temuan";
 export default async function DaftarTemuan({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ hasil?: string }> }) {
   const { id } = await params;
   const sp = await searchParams;
-  const { supabase } = await wajib();
+  const { supabase, profil } = await wajib();
+  const kelola = profil.peran !== "teknisi";
   const [temuan, hasil, jenis, tingkat, komponen, rencana] = await Promise.all([
     supabase.from("v_temuan").select("*").eq("id_inspeksi", id).order("id"),
     supabase.from("v_hasil_pemeriksaan").select("id,id_komponen,kode_area,nama_area,kode_ruang,nama_ruang,nama_komponen").eq("id_inspeksi", id).eq("status_pemeriksaan", "rusak"),
@@ -27,7 +28,7 @@ export default async function DaftarTemuan({ params, searchParams }: { params: P
         <CardHeader
           title="Daftar temuan kerusakan"
           desc="Satu hasil pemeriksaan rusak dapat memiliki lebih dari satu temuan."
-          action={
+          action={kelola && (
             <Modal key={sp.hasil ?? ""} defaultOpen={!!sp.hasil} variant="aksen" trigger={<><Plus className="size-4" /> Catat temuan</>} title="Catat temuan baru">
               <FormTemuan
                 idInspeksi={Number(id)}
@@ -38,7 +39,7 @@ export default async function DaftarTemuan({ params, searchParams }: { params: P
                 komponen={komponen.data ?? []}
               />
             </Modal>
-          }
+          )}
         />
         {t.length ? (
           <Table>
@@ -58,7 +59,7 @@ export default async function DaftarTemuan({ params, searchParams }: { params: P
                     <Td className="tabular text-right">{persen(x.persentase_kerusakan)}</Td>
                     <Td><Badge tone={toneStatus(x.status_cakupan)}>{label(x.status_cakupan)}</Badge></Td>
                     <Td>{r ? <Badge tone={toneStatus(r.status_validasi)}>{r.kode_metode} v{r.versi}</Badge> : <span className="text-xs text-beton-400">belum</span>}</Td>
-                    <Td className="text-right"><Hapus e="temuan" row={x} tanya={`Hapus temuan ${x.kode} beserta pengukuran, foto, dan rencananya?`} /></Td>
+                    <Td className="text-right">{kelola && <Hapus e="temuan" row={x} tanya={`Hapus temuan ${x.kode} beserta pengukuran, foto, dan rencananya?`} />}</Td>
                   </tr>
                 );
               })}

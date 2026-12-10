@@ -27,7 +27,7 @@ const fitur = [
   { icon: Ruler, img: "kerusakan", t: "Klasifikasi kerusakan", d: "Katalog jenis kerusakan Permen PU 16/2010, persentase kerusakan fisik otomatis, dan tingkat ringan–sedang–berat." },
   { icon: Scale, img: "prioritas", t: "Prioritas AHP", d: "Lima kriteria (keamanan, biaya, waktu, pengaruh konstruksi, estetika), agregasi pakar, uji konsistensi CR ≤ 0,10, dan peringkat temuan." },
   { icon: Calculator, img: "rab", t: "QTO, AHSP & RAB", d: "Volume Q = D × f, harga satuan pekerjaan dari AHSP SE 47/2026 dan HSD Perwal, PPN, serta rasio terhadap HSBGN." },
-  { icon: ShieldCheck, img: "akses", t: "Hak akses berbasis peran", d: "Admin, User/Operator, dan Teknisi dengan penugasan gedung; seluruh aturan diperiksa di basis data (RLS)." },
+  { icon: ShieldCheck, img: "akses", t: "Hak akses berbasis peran", d: "Admin, User/Operator, dan Teknisi dengan hak masing-masing; seluruh aturan diperiksa di basis data (RLS)." },
   { icon: History, img: "audit", t: "Jejak audit & versi", d: "RAB final tersimpan sebagai snapshot, revisi sebagai versi baru, dan setiap perubahan data penting tercatat." },
 ];
 

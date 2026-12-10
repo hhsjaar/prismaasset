@@ -14,9 +14,9 @@ const NAV: { href: string; label: string; icon: React.ElementType; peran?: Peran
   { href: "/app", label: "Dasbor", icon: LayoutDashboard },
   { href: "/app/gedung", label: "Gedung", icon: Building2 },
   { href: "/app/inspeksi", label: "Inspeksi", icon: ClipboardList },
-  { href: "/app/ahp", label: "Model AHP", icon: Scale, peran: ["admin", "user"] },
+  { href: "/app/ahp", label: "Model AHP", icon: Scale },
   { href: "/app/referensi", label: "Data Acuan", icon: BookOpen },
-  { href: "/app/laporan", label: "Laporan", icon: FileBarChart, peran: ["admin", "user"] },
+  { href: "/app/laporan", label: "Laporan", icon: FileBarChart },
   { href: "/app/pengguna", label: "Pengguna", icon: Users, peran: ["admin"] },
   { href: "/app/audit", label: "Jejak Audit", icon: History, peran: ["admin"] },
 ];

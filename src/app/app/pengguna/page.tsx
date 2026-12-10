@@ -80,7 +80,7 @@ export default async function Pengguna() {
         <div className="grid gap-4 p-5 text-sm md:grid-cols-3">
           <div><p className="font-semibold text-zaitun-900">Admin</p><p className="mt-1 text-beton-600">Kelola data gedung, area, ruang, akun, penugasan, data acuan teknis & biaya, kriteria & model AHP, input validasi pakar, audit log.</p></div>
           <div><p className="font-semibold text-zaitun-900">User / Operator</p><p className="mt-1 text-beton-600">Gedung yang ditugaskan: buat inspeksi, catat temuan, susun rencana, sesi AHP, QTO & RAB, laporan. Pengesahan RAB bila diberi kewenangan.</p></div>
-          <div><p className="font-semibold text-zaitun-900">Teknisi</p><p className="mt-1 text-beton-600">Inspeksi yang ditugaskan: hasil pemeriksaan, temuan, pengukuran, foto, dan masukan teknis. Tidak mengubah data induk, AHP, atau RAB.</p></div>
+          <div><p className="font-semibold text-zaitun-900">Teknisi</p><p className="mt-1 text-beton-600">Melihat seluruh gedung, inspeksi, AHP, QTO/RAB, dan laporan tanpa penugasan. Hanya dapat mengubah data temuan.</p></div>
         </div>
       </Card>
     </>

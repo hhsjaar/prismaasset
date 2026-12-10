@@ -13,7 +13,7 @@ import { MatriksTabel } from "@/components/matriks";
 export default async function Model({ params, searchParams }: { params: Promise<{ mid: string }>; searchParams: Promise<{ pakar?: string }> }) {
   const { mid } = await params;
   const sp = await searchParams;
-  const { supabase, profil } = await wajib(["admin", "user"]);
+  const { supabase, profil } = await wajib();
   const admin = profil.peran === "admin";
   const { data: m } = await supabase.from("ahp_model").select("*").eq("id", mid).maybeSingle();
   if (!m) notFound();

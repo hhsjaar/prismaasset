@@ -45,9 +45,11 @@ export default async function Pemeriksaan({ params }: { params: Promise<{ id: st
                 </ActionForm>
               </UbahInspeksi>
             )}
-            <Modal variant="aksen" trigger={<><Plus className="size-4" /> Tambah komponen</>} title="Tambah komponen diperiksa">
-              <FormHasil idInspeksi={Number(id)} area={area.data ?? []} ruang={(ruang.data ?? []) as never} komponen={komponen.data ?? []} />
-            </Modal>
+            {kelola && (
+              <Modal variant="aksen" trigger={<><Plus className="size-4" /> Tambah komponen</>} title="Tambah komponen diperiksa">
+                <FormHasil idInspeksi={Number(id)} area={area.data ?? []} ruang={(ruang.data ?? []) as never} komponen={komponen.data ?? []} />
+              </Modal>
+            )}
           </div>
         </div>
         {h.length === 0 && (
@@ -63,12 +65,12 @@ export default async function Pemeriksaan({ params }: { params: Promise<{ id: st
                   <span className="text-xs text-beton-500">{x.kelompok_komponen}</span>
                   <span className="font-medium">{x.nama_komponen}</span>
                   <Badge tone={toneStatus(x.status_pemeriksaan)} className="ml-auto">{label(x.status_pemeriksaan)}</Badge>
-                  {x.status_pemeriksaan === "rusak" && (
+                  {x.status_pemeriksaan === "rusak" && (kelola || !!jmlTemuan.get(x.id)) && (
                     <Link href={`/app/inspeksi/${id}/temuan?hasil=${x.id}`} className="inline-flex items-center gap-1 rounded-full bg-aksen-50 px-2.5 py-0.5 text-xs font-semibold text-aksen-700 ring-1 ring-aksen-200 hover:bg-aksen-100">
                       {jmlTemuan.get(x.id) ? `${jmlTemuan.get(x.id)} temuan` : <><Plus className="size-3" /> Catat temuan</>}
                     </Link>
                   )}
-                  <Modal variant="ghost" btnSize="sm" label={`Isi hasil ${x.nama_komponen}`} trigger={<Pencil className="size-3.5" />} title={x.nama_komponen} desc={lok}>
+                  {kelola && <Modal variant="ghost" btnSize="sm" label={`Isi hasil ${x.nama_komponen}`} trigger={<Pencil className="size-3.5" />} title={x.nama_komponen} desc={lok}>
                     <ActionForm action={ubahHasil} className="grid gap-3 sm:grid-cols-2">
                       <input type="hidden" name="id" value={x.id} /><input type="hidden" name="id_inspeksi" value={id} />
                       <Field label="Status">
@@ -83,13 +85,13 @@ export default async function Pemeriksaan({ params }: { params: Promise<{ id: st
                       <Field label="Catatan" className="sm:col-span-2"><Textarea name="catatan" rows={2} defaultValue={x.catatan ?? ""} /></Field>
                       <div className="sm:col-span-2"><Submit className="w-full">Simpan</Submit></div>
                     </ActionForm>
-                    {kelola && !jmlTemuan.get(x.id) && (
+                    {!jmlTemuan.get(x.id) && (
                       <ActionForm action={hapusHasil} hideMessage className="mt-4 border-t border-beton-100 pt-3">
                         <input type="hidden" name="id" value={x.id} /><input type="hidden" name="id_inspeksi" value={id} />
                         <Submit size="sm" variant="ghost" className="text-red-600" confirm="Hapus baris pemeriksaan ini?"><Trash2 className="size-3.5" /> Hapus baris</Submit>
                       </ActionForm>
                     )}
-                  </Modal>
+                  </Modal>}
                 </li>
               ))}
             </ul>

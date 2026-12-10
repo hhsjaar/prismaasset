@@ -3,18 +3,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cx, tabBar, tabItem } from "@/components/ui";
 
-export function InspeksiTabs({ id, teknisi }: { id: number; teknisi: boolean }) {
+export function InspeksiTabs({ id }: { id: number }) {
   const path = usePathname();
   const base = `/app/inspeksi/${id}`;
   const items = [
     { href: base, label: "Pemeriksaan", aktif: path === base },
     { href: `${base}/temuan`, label: "Temuan & rencana", aktif: path.startsWith(`${base}/temuan`) },
-    ...(!teknisi
-      ? [
-          { href: `${base}/prioritas`, label: "Prioritas AHP", aktif: path.startsWith(`${base}/prioritas`) },
-          { href: `${base}/rab`, label: "QTO & RAB", aktif: path.startsWith(`${base}/rab`) },
-        ]
-      : []),
+    { href: `${base}/prioritas`, label: "Prioritas AHP", aktif: path.startsWith(`${base}/prioritas`) },
+    { href: `${base}/rab`, label: "QTO & RAB", aktif: path.startsWith(`${base}/rab`) },
   ];
   return (
     <div className="-mx-4 mb-6 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">

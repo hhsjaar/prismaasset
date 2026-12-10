@@ -9,7 +9,7 @@ export const metadata = { title: "Cetak RAB" };
 
 export default async function CetakRAB({ params }: { params: Promise<{ rid: string }> }) {
   const { rid } = await params;
-  const { supabase } = await wajib(["admin", "user"]);
+  const { supabase } = await wajib();
   const d = await ambilRAB(supabase, Number(rid));
   if (!d) notFound();
   const { rab, items, gedung } = d;

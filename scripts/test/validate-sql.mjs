@@ -69,17 +69,34 @@ ok(true, "User dapat membuat inspeksi dan menerima id-nya");
 ok((await as(T, `select * from inspeksi`)).rows.length === 1, "Teknisi melihat inspeksi yang ditugaskan");
 ok((await as(X, `select * from inspeksi`)).rows.length === 0, "Akun lain tidak melihat inspeksi");
 const I = (await q(`select id, kode from inspeksi`))[0].id; console.log('inspeksi', I);
-await as(T, `insert into hasil_pemeriksaan(id_inspeksi,id_area,id_komponen,status_pemeriksaan) values (${I},1,(select id from komponen where kode='DDL-PLS'),'rusak'),(${I},1,(select id from komponen where kode='LNT-KRM'),'rusak'),(${I},1,(select id from komponen where kode='PLF-PNL'),'tidak_rusak')`);
-await asx(T, `insert into temuan(id_hasil,id_jenis,id_tingkat) values (3,(select id from jenis_kerusakan where kode='PLF-PNL-02'),(select id from tingkat_kerusakan where kode='R'))`, "Temuan ditolak pada hasil 'tidak_rusak'");
-await as(T, `insert into temuan(id_hasil,id_jenis,id_tingkat) values (1,(select id from jenis_kerusakan where kode='DDL-PLS-07'),(select id from tingkat_kerusakan where kode='S')),(2,(select id from jenis_kerusakan where kode='LNT-KRM-07'),(select id from tingkat_kerusakan where kode='R')),(1,(select id from jenis_kerusakan where kode='DDL-PLS-01'),(select id from tingkat_kerusakan where kode='B'))`);
+await as(U, `insert into hasil_pemeriksaan(id_inspeksi,id_area,id_komponen,status_pemeriksaan) values (${I},1,(select id from komponen where kode='DDL-PLS'),'rusak'),(${I},1,(select id from komponen where kode='LNT-KRM'),'rusak'),(${I},1,(select id from komponen where kode='PLF-PNL'),'tidak_rusak')`);
+await asx(U, `insert into temuan(id_hasil,id_jenis,id_tingkat) values (3,(select id from jenis_kerusakan where kode='PLF-PNL-02'),(select id from tingkat_kerusakan where kode='R'))`, "Temuan ditolak pada hasil 'tidak_rusak'");
+await as(U, `insert into temuan(id_hasil,id_jenis,id_tingkat) values (1,(select id from jenis_kerusakan where kode='DDL-PLS-07'),(select id from tingkat_kerusakan where kode='S')),(2,(select id from jenis_kerusakan where kode='LNT-KRM-07'),(select id from tingkat_kerusakan where kode='R')),(1,(select id from jenis_kerusakan where kode='DDL-PLS-01'),(select id from tingkat_kerusakan where kode='B'))`);
 const [t1, t2, t3] = (await q(`select id from temuan order by id`)).map((r) => r.id);
-await as(T, `insert into pengukuran_temuan(id_temuan,nama_dimensi,nilai_asli,nilai_rusak,satuan) values (${t1},'luas',24,9,'m2'),(${t2},'luas',36,4,'m2')`);
+await as(U, `insert into pengukuran_temuan(id_temuan,nama_dimensi,nilai_asli,nilai_rusak,satuan) values (${t1},'luas',24,9,'m2'),(${t2},'luas',36,4,'m2')`);
 await as(T, `update temuan set indikasi_struktural=true where id=${t3}`);
 console.table(await q(`select kode, persentase_kerusakan, status_cakupan from temuan order by id`));
 await asx(T, `insert into rencana_penanganan(id_temuan,kode_metode) values (${t1},'M-DIN-04')`, "Teknisi tidak dapat menyusun rencana");
 await as(U, `insert into rencana_penanganan(id_temuan,kode_metode) values (${t1},'M-DIN-04')`);
-await as(T, `update rencana_penanganan set masukan_teknisi='Perlu perancah' where id=(select max(id) from rencana_penanganan)`);
-await asx(T, `update rencana_penanganan set estimasi_waktu='1 hari' where id=(select max(id) from rencana_penanganan)`, "Teknisi hanya boleh mengubah masukan teknis");
+// 0012: Teknisi hanya mengubah data temuan, selebihnya baca saja
+await as(T, `update temuan set keterangan='dicek teknisi', catatan_teknisi='retak melebar', status_cakupan='luar_cakupan' where id=${t2}`);
+ok((await q(`select keterangan from temuan where id=${t2}`))[0].keterangan === "dicek teknisi", "Teknisi dapat mengubah data temuan");
+await as(T, `update temuan set status_cakupan='dalam_cakupan' where id=${t2}`);
+await asx(T, `update temuan set status_validasi='terverifikasi' where id=${t2}`, "Teknisi tidak dapat memvalidasi temuan");
+await asx(T, `insert into temuan(id_hasil,id_jenis,id_tingkat) values (1,(select id from jenis_kerusakan where kode='DDL-PLS-01'),(select id from tingkat_kerusakan where kode='R'))`, "Teknisi tidak dapat menambah temuan");
+await asx(T, `insert into pengukuran_temuan(id_temuan,nama_dimensi,nilai_rusak,satuan) values (${t2},'luas',1,'m2')`, "Teknisi tidak dapat menambah pengukuran");
+await asx(T, `insert into hasil_pemeriksaan(id_inspeksi,id_area,id_komponen,status_pemeriksaan) values (${I},1,(select id from komponen where kode='DDL-CAT'),'rusak')`, "Teknisi tidak dapat menambah hasil pemeriksaan");
+for (const [sql, nama] of [
+  [`delete from temuan`, "menghapus temuan"],
+  [`delete from pengukuran_temuan`, "menghapus pengukuran"],
+  [`update hasil_pemeriksaan set catatan='x'`, "mengubah hasil pemeriksaan"],
+  [`update rencana_penanganan set masukan_teknisi='x'`, "mengubah rencana"],
+  [`update inspeksi set status='berjalan'`, "mengubah inspeksi"],
+  [`delete from inspeksi`, "menghapus inspeksi"],
+  [`update gedung set nama_gedung='x'`, "mengubah gedung"],
+]) ok((await as(T, `${sql} returning 1`)).rows.length === 0, `Teknisi tidak dapat ${nama}`);
+ok((await as(T, `select * from gedung`)).rows.length === 2, "Teknisi melihat semua gedung tanpa penugasan");
+ok((await as(T, `select * from rencana_penanganan`)).rows.length === 1, "Teknisi dapat melihat rencana penanganan");
 await asx(U, `insert into ahp_model(nama_model) values ('m')`, "User tidak dapat membuat model AHP");
 await as(A, `insert into pakar_validasi(nama) values ('Pakar Uji')`);
 await as(A, `insert into ahp_model(nama_model) values ('Model 2026')`);

@@ -12,7 +12,8 @@ import { susunRAB } from "./actions";
 
 export default async function DaftarRAB({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { supabase } = await wajib(["admin", "user"]);
+  const { supabase, profil } = await wajib();
+  const lihatSaja = profil.peran === "teknisi";
   const [{ data: rab }, { data: qto }, { data: temuan }, { data: sesi }] = await Promise.all([
     supabase.from("rab").select("*, pembuat:pengguna!rab_id_pembuat_fkey(nama)").eq("id_inspeksi", id).order("versi", { ascending: false }),
     supabase.from("v_qto_item").select("id,id_temuan,id_rencana,kode_item,uraian,satuan,volume").eq("id_inspeksi", id).order("id"),
@@ -45,9 +46,9 @@ export default async function DaftarRAB({ params }: { params: Promise<{ id: stri
                   {t.status_cakupan !== "dalam_cakupan" ? (
                     <Badge tone="aksen">{label(t.status_cakupan)} · tidak dihitung</Badge>
                   ) : !rencana ? (
-                    <Link href={`/app/inspeksi/${id}/temuan/${t.id}`} className="text-sm font-semibold text-aksen-700 hover:underline">Belum ada rencana penanganan · pilih metode →</Link>
+                    <Link href={`/app/inspeksi/${id}/temuan/${t.id}`} className="text-sm font-semibold text-aksen-700 hover:underline">{lihatSaja ? "Belum ada rencana penanganan" : "Belum ada rencana penanganan · pilih metode →"}</Link>
                   ) : !baris.length ? (
-                    <ActionForm action={susunQTO}>
+                    lihatSaja ? <Badge>QTO belum disusun</Badge> : <ActionForm action={susunQTO}>
                       <input type="hidden" name="id_rencana" value={rencana.id} /><input type="hidden" name="id_inspeksi" value={id} />
                       <Submit size="sm" variant="aksen"><Calculator className="size-4" /> Susun QTO</Submit>
                     </ActionForm>
@@ -75,7 +76,7 @@ export default async function DaftarRAB({ params }: { params: Promise<{ id: stri
         <CardHeader
           title="Versi RAB"
           desc="RAB final bersifat snapshot dan tidak dapat diubah; revisi disimpan sebagai versi baru."
-          action={
+          action={!lihatSaja && (
             <Modal variant="aksen" trigger={<><Calculator className="size-4" /> Susun RAB</>} title="Susun RAB baru">
               <div className="space-y-3 text-sm">
                 <ul className="space-y-1 text-beton-700">
@@ -93,7 +94,7 @@ export default async function DaftarRAB({ params }: { params: Promise<{ id: stri
                 <p className="text-xs text-beton-500">Item dengan harga dasar belum tersedia ditandai “belum lengkap” tanpa harga fiktif.</p>
               </div>
             </Modal>
-          }
+          )}
         />
         {rab?.length ? (
           <Table>
@@ -107,7 +108,7 @@ export default async function DaftarRAB({ params }: { params: Promise<{ id: stri
                   <Td className="tabular text-right">{persen(r.rasio_biaya, 3)}</Td>
                   <Td className="tabular text-right">{r.item_belum_lengkap > 0 ? <Badge tone="merah">{r.item_belum_lengkap}</Badge> : "0"}</Td>
                   <Td className="text-xs">{waktu(r.dibuat)}<br />{(r.pembuat as unknown as { nama: string } | null)?.nama}</Td>
-                  <Td className="text-right">{r.status !== "final" && <Hapus e="rab" row={r} tanya={`Hapus ${r.nomor_rab}?`} />}</Td>
+                  <Td className="text-right">{r.status !== "final" && !lihatSaja && <Hapus e="rab" row={r} tanya={`Hapus ${r.nomor_rab}?`} />}</Td>
                 </tr>
               ))}
             </tbody>
